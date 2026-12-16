@@ -1,60 +1,69 @@
-import './style.css'
-import heroImg from './assets/hero.png'
-import typescriptLogo from './assets/typescript.svg'
-import viteLogo from './assets/vite.svg'
-import { setupCounter } from './counter.ts'
+import * as Phaser from "phaser"
+import "./style.css"
 
-document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
-<section id="center">
-  <div class="hero">
-    <img src="${heroImg}" class="base" width="170" height="179">
-    <img src="${typescriptLogo}" class="framework" alt="TypeScript logo"/>
-    <img src="${viteLogo}" class="vite" alt="Vite logo" />
-  </div>
-  <div>
-    <h1>Get started</h1>
-    <p>Edit <code>src/main.ts</code> and save to test <code>HMR</code></p>
-  </div>
-  <button id="counter" type="button" class="counter"></button>
-</section>
+const SCREEN_WIDTH = 360
+const SCREEN_HEIGHT = 640
+const PANEL_COLORS = [0xff0000, 0x00ff00, 0x0000ff]
+const ROOM_WIDTH = SCREEN_WIDTH * PANEL_COLORS.length
 
-<div class="ticks"></div>
+class RoomScene extends Phaser.Scene {
+	constructor() {
+		super("RoomScene")
+	}
 
-<section id="next-steps">
-  <div id="docs">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#documentation-icon"></use></svg>
-    <h2>Documentation</h2>
-    <p>Your questions, answered</p>
-    <ul>
-      <li>
-        <a href="https://vite.dev/" target="_blank">
-          <img class="logo" src="${viteLogo}" alt="" />
-          Explore Vite
-        </a>
-      </li>
-      <li>
-        <a href="https://www.typescriptlang.org" target="_blank">
-          <img class="button-icon" src="${typescriptLogo}" alt="">
-          Learn more
-        </a>
-      </li>
-    </ul>
-  </div>
-  <div id="social">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#social-icon"></use></svg>
-    <h2>Connect with us</h2>
-    <p>Join the Vite community</p>
-    <ul>
-      <li><a href="https://github.com/vitejs/vite" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#github-icon"></use></svg>GitHub</a></li>
-      <li><a href="https://chat.vite.dev/" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#discord-icon"></use></svg>Discord</a></li>
-      <li><a href="https://x.com/vite_js" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#x-icon"></use></svg>X.com</a></li>
-      <li><a href="https://bsky.app/profile/vite.dev" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#bluesky-icon"></use></svg>Bluesky</a></li>
-    </ul>
-  </div>
-</section>
+	create() {
+		const { width, height } = this.scale
+		const colors = [0xff0000, 0x00ff00, 0x0000ff]
 
-<div class="ticks"></div>
-<section id="spacer"></section>
-`
+		colors.forEach((color, idx) => {
+			this.add.rectangle(
+				idx * width + width / 2,
+				height / 2,
+				width,
+				height,
+				color,
+			)
+			this.add.text(idx * width + 20, 20, `Panel ${idx + 1}`, {
+				fontSize: "24px",
+				color: "#fff",
+			})
+		})
 
-setupCounter(document.querySelector<HTMLButtonElement>('#counter')!)
+		// Add hiding spot which is far to the right
+		this.add.rectangle(900, 500, 80, 60, 0xffcc00)
+
+		const camera = this.cameras.main
+		camera.setBounds(0, 0, ROOM_WIDTH, height)
+
+		this.input.on("pointermove", (pointer: Phaser.Input.Pointer) => {
+			if (!pointer.isDown) return
+			// Scroll the camera based on the pointer movement
+			const diffX = pointer.x - pointer.prevPosition.x
+
+			camera.scrollX = Phaser.Math.Clamp(
+				camera.scrollX - diffX,
+				0,
+				ROOM_WIDTH - camera.width,
+			)
+		})
+
+		// Click event
+		this.input.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
+			console.log(`screen x: ${pointer.x}, world x: ${pointer.worldX}`)
+		})
+	}
+}
+
+new Phaser.Game({
+	type: Phaser.AUTO,
+	parent: "app", // Element ID
+	backgroundColor: "#1d2b53",
+	pixelArt: true,
+	scale: {
+		mode: Phaser.Scale.FIT,
+		autoCenter: Phaser.Scale.CENTER_BOTH,
+		width: SCREEN_WIDTH,
+		height: SCREEN_HEIGHT,
+	},
+	scene: [RoomScene],
+})
