@@ -8,8 +8,7 @@ export type HidingSpot = {
 	decoyLine?: string
 }
 
-export const CAT_TOTAL = 8
-export const CAT_SPOTS: HidingSpot[] = [
+export const HIDING_SPOTS: HidingSpot[] = [
 	{
 		id: "phiYai",
 		x: 50,
@@ -59,19 +58,20 @@ export const CAT_SPOTS: HidingSpot[] = [
 		catName: "Kra Pong",
 	},
 	{
-		id: "lucky",
-		x: 1000,
-		y: 500,
+		id: "decoy1",
+		x: 100,
+		y: 150,
 		w: 30,
 		h: 30,
-		catName: "Lucky",
+		decoyLine: "นี่ไม่ใช่แมวที่ฉันกำลังมองหา",
 	},
 	{
-		id: "lilo",
-		x: 900,
-		y: 400,
+		id: "decoy2",
+		x: 200,
+		y: 250,
 		w: 30,
 		h: 30,
-		catName: "Lilo",
+		decoyLine: "นี่ก็ไม่ใช่แมวที่ฉันกำลังมองหา",
 	},
 ]
+export const CAT_TOTAL = HIDING_SPOTS.filter((s) => s.catName).length
