@@ -1,0 +1,3 @@
+- Run `npm run build` to type-check with `tsc` and bundle with Vite.
+- Read the document and story board before start a new step.
+- If you have a question about design, please ask me first.
