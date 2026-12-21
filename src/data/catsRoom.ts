@@ -72,3 +72,10 @@ export const DECOYS = [
 	{ x: 234, y: 100, line: "นี่ไม่ใช่แมวที่ฉันกำลังมองหา" },
 	{ x: 830, y: 430, line: "นี่ก็ไม่ใช่แมวที่ฉันกำลังมองหา" },
 ]
+
+export const ITEMS: { id: Item; label: string }[] = [
+	{ id: "comb", label: "หวี" },
+	{ id: "treat", label: "ขนมแมวเลีย" },
+	{ id: "eyeWipe", label: "ที่เช็ดขี้ตา" },
+	{ id: "toy", label: "ของเล่น" },
+]

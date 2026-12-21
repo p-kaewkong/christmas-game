@@ -1,14 +1,21 @@
 import * as Phaser from "phaser"
-import { CAT_INFO, type CatsRoomCatId } from "../data/catsRooom"
+import {
+	CAT_INFO,
+	type CatInfo,
+	type CatsRoomCatId,
+	type Item,
+} from "../data/catsRoom"
 import { progress } from "../state/progress"
 
 type CatState = "hidden" | "revealed" | "caught"
 
 export class Cat {
 	readonly id: CatsRoomCatId
+	private readonly info: CatInfo
 	private state: CatState
 	private shadow: Phaser.GameObjects.Ellipse
 	private shape: Phaser.GameObjects.Rectangle
+	private spotIndex = 0
 
 	constructor(
 		scene: Phaser.Scene,
@@ -16,12 +23,14 @@ export class Cat {
 		onTap: (cat: Cat) => void,
 	) {
 		this.id = id
-		const { x, y } = CAT_INFO[id].spots[0]
+		this.info = CAT_INFO[id]
+		const { x, y } = this.info.spots[0]
 
 		if (progress.caughtCats.has(id)) this.state = "caught"
 		else this.state = "hidden"
 		this.shadow = scene.add.ellipse(x, y + 12, 44, 16, 0x000000, 0.5)
 		this.shape = scene.add.rectangle(x, y, 32, 32, 0xffffff)
+		this.placeAtSpot()
 
 		this.shadow.setInteractive()
 		this.shadow.on("pointerup", (pointer: Phaser.Input.Pointer) => {
@@ -33,7 +42,7 @@ export class Cat {
 	}
 
 	get name() {
-		return CAT_INFO[this.id].name
+		return this.info.name
 	}
 
 	reveal() {
@@ -47,6 +56,24 @@ export class Cat {
 		this.state = "caught"
 		progress.caughtCats.add(this.id)
 		this.render()
+	}
+
+	likes(item: Item): boolean {
+		return item === this.info.favorite
+	}
+
+	hide() {
+		if (this.state !== "revealed") return
+		this.spotIndex = Math.floor(Math.random() * this.info.spots.length)
+		this.placeAtSpot()
+		this.state = "hidden"
+		this.render()
+	}
+
+	private placeAtSpot() {
+		const { x, y } = this.info.spots[this.spotIndex]
+		this.shape.setPosition(x, y)
+		this.shadow.setPosition(x, y + 12)
 	}
 
 	private render() {

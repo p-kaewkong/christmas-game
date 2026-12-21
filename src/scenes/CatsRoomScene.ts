@@ -1,12 +1,14 @@
 import * as Phaser from "phaser"
 import { addBackButton } from "../ui"
 import { PANEL_COLORS, ROOM_WIDTH, SCREEN_WIDTH } from "../constant"
-import { CAT_TOTAL, DECOYS, CAT_IDS_IN_ROOM } from "../data/catsRooom"
+import { CAT_TOTAL, DECOYS, CAT_IDS_IN_ROOM, type Item } from "../data/catsRoom"
 import { isCatsRoomDone, progress, saveScene } from "../state/progress"
 import { Cat } from "../objects/Cat"
+import { ItemPicker } from "../objects/ItemPicker"
 export class CatsRoomScene extends Phaser.Scene {
 	private message!: Phaser.GameObjects.Text
 	private counter!: Phaser.GameObjects.Text
+	private picker!: ItemPicker
 
 	constructor() {
 		super("CatsRoom")
@@ -70,6 +72,8 @@ export class CatsRoomScene extends Phaser.Scene {
 			})
 		}
 
+		this.picker = new ItemPicker(this, (item) => this.onItemPicked(item))
+
 		// Add Back Button
 		addBackButton(this)
 	}
@@ -80,15 +84,25 @@ export class CatsRoomScene extends Phaser.Scene {
 	}
 
 	private onCatTapped(cat: Cat) {
-		if (cat === this.activeCat) {
+		if (this.activeCat) return // a cat is waiting for an item: finish that first
+		cat.reveal()
+		this.message.setText(`${cat.name} โผล่มาแล้ว! เลือกของให้หน่อย`)
+		this.activeCat = cat
+		this.picker.show()
+	}
+
+	private onItemPicked(item: Item) {
+		const cat = this.activeCat
+		if (!cat) return
+		if (cat.likes(item)) {
 			cat.catch()
 			this.message.setText(`จับ ${cat.name} ได้แล้ว!`)
 			this.updateCounter()
-			this.activeCat = undefined
 		} else {
-			cat.reveal()
-			this.message.setText(`${cat.name} โผล่มาแล้ว!`)
-			this.activeCat = cat
+			cat.hide()
+			this.message.setText(`${cat.name} ไม่ชอบ! วิ่งไปซ่อนที่อื่นแล้ว`)
 		}
+		this.picker.hide()
+		this.activeCat = undefined
 	}
 }

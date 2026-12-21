@@ -1,5 +1,5 @@
 import type { RoomKey } from "../constant"
-import { CAT_TOTAL, type CatsRoomCatId } from "../data/catsRooom"
+import { CAT_TOTAL, type CatsRoomCatId } from "../data/catsRoom"
 
 export const progress = {
 	caughtCats: new Set<CatsRoomCatId>(),
