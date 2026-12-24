@@ -7,6 +7,9 @@ import { CatsRoomScene } from "./scenes/CatsRoomScene"
 import { LuckyRoomScene } from "./scenes/LuckyRoomScene"
 import { LiloRoomScene } from "./scenes/LiloRoomScene"
 import { ConcertRoomScene } from "./scenes/ConcertRoomScene"
+import { loadProgress } from "./state/progress"
+
+loadProgress()
 
 new Phaser.Game({
 	type: Phaser.AUTO,

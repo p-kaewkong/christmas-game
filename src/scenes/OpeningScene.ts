@@ -1,4 +1,5 @@
 import * as Phaser from "phaser"
+import { resetProgress } from "../state/progress"
 
 export class OpeningScene extends Phaser.Scene {
 	constructor() {
@@ -7,7 +8,9 @@ export class OpeningScene extends Phaser.Scene {
 
 	create() {
 		// Debug shortcut: ?scene=CatsRoom → jump straight there
-		const jump = new URLSearchParams(location.search).get("scene")
+		const params = new URLSearchParams(location.search)
+		if (params.has("reset")) resetProgress() // Debug: ?reset → new game
+		const jump = params.get("scene")
 		if (jump) {
 			this.scene.start(jump)
 			return

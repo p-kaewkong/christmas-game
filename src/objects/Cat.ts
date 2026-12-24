@@ -5,7 +5,7 @@ import {
 	type CatsRoomCatId,
 	type Item,
 } from "../data/catsRoom"
-import { progress } from "../state/progress"
+import { catchCat, progress } from "../state/progress"
 
 type CatState = "hidden" | "revealed" | "caught"
 
@@ -54,7 +54,7 @@ export class Cat {
 	catch() {
 		if (this.state !== "revealed") return
 		this.state = "caught"
-		progress.caughtCats.add(this.id)
+		catchCat(this.id)
 		this.render()
 	}
 
