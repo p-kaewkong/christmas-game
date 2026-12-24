@@ -43,7 +43,8 @@ export class HallwayScene extends Phaser.Scene {
 		super("Hallway")
 	}
 
-	create() {
+	create(data: { fromOutside?: boolean }) {
+		if (data.fromOutside) this.cameras.main.fadeIn(400, 30, 12, 8)
 		addBackground(this, this.pickBackground())
 		const message = addMessage(this, 180, 412)
 

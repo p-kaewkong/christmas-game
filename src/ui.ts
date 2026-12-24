@@ -36,7 +36,7 @@ export function enableRoomScroll(
 }
 
 const NAV_Y = 32
-const NAV_TEXT: Phaser.Types.GameObjects.Text.TextStyle = {
+export const GAME_TEXT: Phaser.Types.GameObjects.Text.TextStyle = {
 	fontFamily: '"Sukhumvit Set", "Noto Sans Thai", Thonburi, sans-serif',
 	fontStyle: "bold",
 	color: "#fff",
@@ -82,7 +82,7 @@ export function addWideButton(
 ) {
 	const button = addProp(scene, x, y, "wideButton")
 	const text = scene.add
-		.text(x, y + 5, label, { ...NAV_TEXT, fontSize: "20px", stroke: "#5e1a24" })
+		.text(x, y + 5, label, { ...GAME_TEXT, fontSize: "20px", stroke: "#5e1a24" })
 		.setOrigin(0.5)
 	makePressable(button, [button, text], () => {
 		button.destroy()
@@ -116,7 +116,7 @@ export function addNavbar(
 
 	const addText = (x: number, text: string, fontSize: string) =>
 		scene.add
-			.text(x, NAV_Y, text, { ...NAV_TEXT, fontSize })
+			.text(x, NAV_Y, text, { ...GAME_TEXT, fontSize })
 			.setShadow(0, 0, "#ffa63d", 10, true, true)
 			.setScrollFactor(0)
 	addText(SCREEN_WIDTH / 2, title, "24px").setOrigin(0.5)
