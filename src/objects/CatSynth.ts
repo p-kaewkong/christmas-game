@@ -1,12 +1,18 @@
+import { isSoundOn } from "../state/sound"
+
 const LOW_DO_HZ = 261.63 // C4
 
 // All concert sound. Its clock also drives the notes, so rings and music stay in sync.
 // Create it inside a tap: iOS Safari blocks sound until then.
 export class CatSynth {
 	private context = new AudioContext()
+	private output = this.context.createGain() // everything goes through it
 	private startAt = 0
 
 	constructor() {
+		// With the sound off the song still runs, because the rings follow its clock
+		this.output.gain.value = isSoundOn() ? 1 : 0
+		this.output.connect(this.context.destination)
 		this.wake()
 	}
 
@@ -71,7 +77,7 @@ export class CatSynth {
 		const gain = this.context.createGain()
 		filter.frequency.value = 8000
 		oscillator.type = type
-		oscillator.connect(filter).connect(gain).connect(this.context.destination)
+		oscillator.connect(filter).connect(gain).connect(this.output)
 		oscillator.start(at)
 		oscillator.stop(at + seconds)
 		return { oscillator, filter, gain }

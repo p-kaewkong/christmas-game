@@ -7,6 +7,8 @@ import {
 } from "./constant"
 import type { BackgroundKey } from "./data/backgrounds"
 import type { PropKey } from "./data/props"
+import { updateMusic } from "./objects/backgroundMusic"
+import { isSoundOn, setSoundOn } from "./state/sound"
 
 export function addBackground(scene: Phaser.Scene, key: BackgroundKey) {
 	if (!scene.textures.exists(key)) return
@@ -126,4 +128,15 @@ export function addNavbar(
 	makePressable(button, [button], onBack)
 
 	return { status }
+}
+
+// Cat-head button that switches all sound on and off
+export function addSoundButton(scene: Phaser.Scene, x: number, y: number) {
+	const picture = (): PropKey => (isSoundOn() ? "soundOn" : "soundOff")
+	const button = addProp(scene, x, y, picture())
+	makePressable(button, [button], () => {
+		setSoundOn(!isSoundOn())
+		button.setTexture(picture())
+		updateMusic()
+	})
 }

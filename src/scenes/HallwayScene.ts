@@ -1,8 +1,9 @@
 import * as Phaser from "phaser"
 import { playMusic } from "../objects/backgroundMusic"
 import { isConcertRoomUnlocked, isLuckyRoomUnlocked } from "../state/progress"
+import { SCREEN_WIDTH } from "../constant"
 import { MessageBox } from "../objects/MessageBox"
-import { addBackground } from "../ui"
+import { addBackground, addSoundButton } from "../ui"
 
 // Tap areas, placed over the doors and the stage in the picture
 const DOORS = [
@@ -50,6 +51,7 @@ export class HallwayScene extends Phaser.Scene {
 		if (data.fromOutside) this.cameras.main.fadeIn(400, 30, 12, 8)
 		addBackground(this, this.pickBackground())
 		const message = new MessageBox(this, 390)
+		addSoundButton(this, SCREEN_WIDTH - 32, 32)
 
 		for (const door of DOORS) {
 			if (door.scene === "ConcertRoom" && !door.isUnlocked()) continue

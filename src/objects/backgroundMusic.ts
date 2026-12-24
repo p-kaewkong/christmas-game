@@ -6,6 +6,7 @@ import {
 	MUSIC_MELODY,
 	NOTE_SEMITONES,
 } from "../data/backgroundSong"
+import { isSoundOn } from "../state/sound"
 
 const VOLUME = 0.55 // quiet: under the meows and the taps
 const FADE_SECONDS = 0.5
@@ -25,35 +26,48 @@ let pauseTimer: number | undefined
 // The music goes on from room to room; calling this again changes nothing
 export function playMusic() {
 	isWanted = true
-	if (!context) {
-		context = new AudioContext()
-		volume = context.createGain()
-		volume.gain.value = 0
-		volume.connect(context.destination)
-		void startLoop(context, volume)
-		// Browsers allow sound only after a tap, and iOS stops it when the player leaves
-		for (const event of ["pointerdown", "pointerup", "keydown"])
-			window.addEventListener(event, wake)
-		document.addEventListener("visibilitychange", () => {
-			if (document.hidden) void context?.suspend()
-			else wake()
-		})
-	}
-	wake()
-	fadeTo(VOLUME)
+	updateMusic()
 }
 
 export function stopMusic() {
 	isWanted = false
-	fadeTo(0)
+	updateMusic()
+}
+
+// Call it after the sound is switched on or off, too
+export function updateMusic() {
 	window.clearTimeout(pauseTimer)
-	pauseTimer = window.setTimeout(() => {
-		if (!isWanted) void context?.suspend()
-	}, FADE_SECONDS * 3000)
+	if (shouldPlay()) {
+		if (!context) setUp()
+		wake()
+		fadeTo(VOLUME)
+		return
+	}
+	fadeTo(0)
+	pauseTimer = window.setTimeout(() => void context?.suspend(), FADE_SECONDS * 3000)
+}
+
+function shouldPlay() {
+	return isWanted && isSoundOn()
+}
+
+function setUp() {
+	context = new AudioContext()
+	volume = context.createGain()
+	volume.gain.value = 0
+	volume.connect(context.destination)
+	void startLoop(context, volume)
+	// Browsers allow sound only after a tap, and iOS stops it when the player leaves
+	for (const event of ["pointerdown", "pointerup", "keydown"])
+		window.addEventListener(event, wake)
+	document.addEventListener("visibilitychange", () => {
+		if (document.hidden) void context?.suspend()
+		else wake()
+	})
 }
 
 function wake() {
-	if (isWanted && !document.hidden && context?.state !== "running")
+	if (shouldPlay() && !document.hidden && context?.state !== "running")
 		void context?.resume()
 }
 

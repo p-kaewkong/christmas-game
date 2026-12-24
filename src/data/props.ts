@@ -4,6 +4,8 @@
 export const PROPS = {
 	navBack: "nav-back.png",
 	navClose: "nav-close.png",
+	soundOn: "sound-on.png",
+	soundOff: "sound-off.png",
 	wideButton: "wide-button.png",
 	itemCard: "item-card.png",
 	itemTray: "item-tray.png",
