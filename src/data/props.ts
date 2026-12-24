@@ -1,5 +1,8 @@
 // Small things to tap or drag, in public/assets/props. Each picture is 64×64.
 export const PROPS = {
+	comb: "comb.png",
+	eyeWipe: "eye-wipe.png",
+	toy: "toy.png",
 	treat: "treat.png",
 	treatOpen: "treat-open.png",
 	ticket: "ticket.png",

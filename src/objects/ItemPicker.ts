@@ -1,44 +1,49 @@
 import * as Phaser from "phaser"
+import { SCREEN_HEIGHT, SCREEN_WIDTH } from "../constant"
 import { ITEMS, type Item } from "../data/catsRoom"
+import { addProp } from "../ui"
 
+const TRAY_TOP = 500
+const CARD = { w: 80, h: 104, y: 566 }
+
+// Four cards at the bottom of the screen. The player can pick one, once.
 export class ItemPicker {
-	private buttons: Phaser.GameObjects.Text[] = []
+	private cards: Phaser.GameObjects.Rectangle[] = []
 
-	constructor(scene: Phaser.Scene, onPick: (item: Item) => void) {
-		const { width, height } = scene.scale
-		const slot = width / ITEMS.length
+	constructor(
+		scene: Phaser.Scene,
+		onPick: (item: Item, icon: Phaser.GameObjects.Image) => void,
+	) {
+		scene.add
+			.rectangle(0, TRAY_TOP, SCREEN_WIDTH, SCREEN_HEIGHT - TRAY_TOP, 0x3a1a1c)
+			.setOrigin(0)
+		scene.add.rectangle(0, TRAY_TOP, SCREEN_WIDTH, 4, 0xe0a050).setOrigin(0)
 
+		const slot = SCREEN_WIDTH / ITEMS.length
 		ITEMS.forEach((item, idx) => {
-			const button = scene.add
-				.text(slot * idx + slot / 2, height - 50, item.label, {
-					fontSize: "14px",
-					color: "#000",
-					backgroundColor: "#ffd98a",
-					padding: { x: 6, y: 14 },
+			const x = slot * idx + slot / 2
+			const card = scene.add
+				.rectangle(x, CARD.y, CARD.w, CARD.h, 0xfbe8c8)
+				.setStrokeStyle(3, 0xe0a050)
+				.setInteractive({ useHandCursor: true })
+			scene.add
+				.text(x, CARD.y + 38, item.label, {
+					fontSize: "13px",
+					color: "#3a1a1c",
+					padding: { y: 4 },
 				})
 				.setOrigin(0.5)
-				.setScrollFactor(0)
-				.setInteractive()
+			const icon = addProp(scene, x, CARD.y - 12, item.id).setDepth(1)
 
-			button.on("pointerup", (pointer: Phaser.Input.Pointer) => {
-				if (pointer.getDistance() > 10) return
-				onPick(item.id)
+			card.on("pointerdown", () => {
+				card.setFillStyle(0xffd98a)
+				onPick(item.id, icon)
 			})
-			this.buttons.push(button)
-		})
-
-		this.hide()
-	}
-
-	show() {
-		this.buttons.forEach((button) => {
-			button.setVisible(true)
+			this.cards.push(card)
 		})
 	}
 
-	hide() {
-		this.buttons.forEach((button) => {
-			button.setVisible(false)
-		})
+	disable() {
+		for (const card of this.cards) card.disableInteractive()
 	}
 }

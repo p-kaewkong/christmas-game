@@ -30,9 +30,15 @@ export function enableRoomScroll(
 	})
 }
 
-export function addBackButton(scene: Phaser.Scene) {
+export function addBackButton(
+	scene: Phaser.Scene,
+	label = "← ทางเดิน",
+	onTap = () => {
+		scene.scene.start("Hallway")
+	},
+) {
 	scene.add
-		.text(10, 10, "← ทางเดิน", {
+		.text(10, 10, label, {
 			fontSize: "18px",
 			color: "#fff",
 			padding: { y: 6 },
@@ -40,9 +46,7 @@ export function addBackButton(scene: Phaser.Scene) {
 		.setOrigin(0, 0)
 		.setScrollFactor(0)
 		.setInteractive({ useHandCursor: true })
-		.on("pointerdown", () => {
-			scene.scene.start("Hallway")
-		})
+		.on("pointerdown", onTap)
 }
 
 export function addMessage(scene: Phaser.Scene, x: number, y: number) {

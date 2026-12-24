@@ -6,27 +6,27 @@ import {
 	enableRoomScroll,
 } from "../ui"
 import { SCREEN_WIDTH } from "../constant"
-import { CAT_TOTAL, DECOYS, CAT_IDS_IN_ROOM, type Item } from "../data/catsRoom"
+import { CAT_TOTAL, DECOYS, CAT_IDS_IN_ROOM } from "../data/catsRoom"
 import { progress } from "../state/progress"
 import { Cat } from "../objects/Cat"
 import { HidingSpots } from "../objects/HidingSpots"
-import { ItemPicker } from "../objects/ItemPicker"
+
+const LOOK_MS = 450 // time to see the cat come out before the close-up
+
 export class CatsRoomScene extends Phaser.Scene {
 	private message!: Phaser.GameObjects.Text
 	private counter!: Phaser.GameObjects.Text
-	private picker!: ItemPicker
+	private isBusy = false // a cat was tapped: wait until it is caught or gone
 
 	constructor() {
 		super("CatsRoom")
 	}
 
-	private activeCat?: Cat
-
 	create() {
-		this.activeCat = undefined
+		this.isBusy = false
 
 		addBackground(this, "catsRoom")
-		enableRoomScroll(this)
+		enableRoomScroll(this, () => !this.isBusy)
 
 		// Decoys are drawn in the picture, so they only need a tap area
 		for (const decoy of DECOYS) {
@@ -55,8 +55,6 @@ export class CatsRoomScene extends Phaser.Scene {
 
 		this.message = addMessage(this, 180, 70)
 
-		this.picker = new ItemPicker(this, (item) => this.onItemPicked(item))
-
 		// Add Back Button
 		addBackButton(this)
 	}
@@ -66,25 +64,24 @@ export class CatsRoomScene extends Phaser.Scene {
 	}
 
 	private onCatTapped(cat: Cat) {
-		if (this.activeCat) return // a cat is waiting for an item: finish that first
+		if (this.isBusy) return
+		this.isBusy = true
 		cat.reveal()
-		this.message.setText(`${cat.name} โผล่มาแล้ว! เลือกของให้หน่อย`)
-		this.activeCat = cat
-		this.picker.show()
+		this.message.setText("")
+		this.time.delayedCall(LOOK_MS, () => {
+			this.events.once(Phaser.Scenes.Events.RESUME, () => this.onCatchEnded(cat))
+			this.scene.launch("Catch", { cat })
+			this.scene.pause()
+		})
 	}
 
-	private onItemPicked(item: Item) {
-		const cat = this.activeCat
-		if (!cat) return
-		if (cat.likes(item)) {
-			cat.catch()
-			this.message.setText(`จับ ${cat.name} ได้แล้ว!`)
-			this.updateCounter()
-		} else {
-			cat.hide()
-			this.message.setText(`${cat.name} ไม่ชอบ! วิ่งไปซ่อนที่อื่นแล้ว`)
-		}
-		this.picker.hide()
-		this.activeCat = undefined
+	private onCatchEnded(cat: Cat) {
+		this.isBusy = false
+		this.updateCounter()
+		this.message.setText(
+			cat.isCaught
+				? `จับ ${cat.name} ได้แล้ว!`
+				: `${cat.name} วิ่งไปซ่อนที่อื่นแล้ว`,
+		)
 	}
 }

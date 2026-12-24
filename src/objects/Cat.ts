@@ -54,6 +54,14 @@ export class Cat {
 		return this.info.name
 	}
 
+	get isCaught() {
+		return this.state === "caught"
+	}
+
+	get place() {
+		return this.spot
+	}
+
 	// Call once, after the furniture layer is made on top of the cats
 	setFront(front?: Phaser.GameObjects.Image) {
 		this.front = front
@@ -77,15 +85,6 @@ export class Cat {
 		if (this.state !== "revealed") return
 		this.state = "caught"
 		catchCat(this.id)
-		// A lying cat has no room to sit up, so it only hops
-		if (this.spot.pose === "sit") this.sprite?.cheer()
-		this.scene.tweens.add({
-			targets: this.shape,
-			y: this.spot.found.y - 6,
-			duration: 120,
-			yoyo: true,
-			repeat: 1,
-		})
 	}
 
 	likes(item: Item): boolean {

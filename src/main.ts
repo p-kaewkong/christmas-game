@@ -4,6 +4,7 @@ import { SCREEN_HEIGHT, SCREEN_WIDTH } from "./constant"
 import { OpeningScene } from "./scenes/OpeningScene"
 import { HallwayScene } from "./scenes/HallwayScene"
 import { CatsRoomScene } from "./scenes/CatsRoomScene"
+import { CatchScene } from "./scenes/CatchScene"
 import { LuckyRoomScene } from "./scenes/LuckyRoomScene"
 import { LiloRoomScene } from "./scenes/LiloRoomScene"
 import { ConcertRoomScene } from "./scenes/ConcertRoomScene"
@@ -26,6 +27,7 @@ new Phaser.Game({
 		OpeningScene,
 		HallwayScene,
 		CatsRoomScene,
+		CatchScene, // after CatsRoom, so it is drawn on top
 		LiloRoomScene,
 		LuckyRoomScene,
 		ConcertRoomScene,
