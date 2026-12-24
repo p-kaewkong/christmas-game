@@ -1,5 +1,6 @@
 import * as Phaser from "phaser"
 import { DRAIN_PER_SECOND, FILL_PER_PIXEL } from "../data/luckyRoom"
+import { GAME_TEXT } from "../ui"
 import { CatSprite } from "./CatSprite"
 import { showHappyEmote } from "./emotes"
 import { ProgressRing } from "./ProgressRing"
@@ -32,9 +33,8 @@ export class Lucky {
 			if (this.state === "asleep") onTap()
 		})
 		this.zzz = scene.add.text(BED.x + 45, BED.y - 55, "Zzz", {
-			fontSize: "18px",
-			stroke: "#000",
-			strokeThickness: 3,
+			...GAME_TEXT,
+			fontSize: "20px",
 		})
 		this.ring = new ProgressRing(scene, BED.x, BED.y, 70)
 		this.ring.setVisible(false)

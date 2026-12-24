@@ -127,18 +127,3 @@ export function addNavbar(
 
 	return { status }
 }
-
-export function addMessage(scene: Phaser.Scene, x: number, y: number) {
-	return scene.add
-		.text(x, y, "", {
-			fontSize: "16px",
-			color: "#fff",
-			stroke: "#000", // keeps it readable on any background
-			strokeThickness: 3,
-			align: "center",
-			lineSpacing: 6,
-			padding: { y: 6 },
-		})
-		.setOrigin(0.5)
-		.setScrollFactor(0)
-}

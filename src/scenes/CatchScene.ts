@@ -4,8 +4,9 @@ import type { Item } from "../data/catsRoom"
 import type { Cat } from "../objects/Cat"
 import { CatSprite } from "../objects/CatSprite"
 import { showAngryEmote, showHappyEmote } from "../objects/emotes"
+import { MessageBox } from "../objects/MessageBox"
 import { ItemPicker } from "../objects/ItemPicker"
-import { addBackground, addMessage, addNavbar } from "../ui"
+import { addBackground, addNavbar } from "../ui"
 
 const ZOOM = 3
 const CAT_X = SCREEN_WIDTH / 2
@@ -20,7 +21,7 @@ const RUN_AWAY_MS = 1450
 export class CatchScene extends Phaser.Scene {
 	private cat!: Cat
 	private body?: CatSprite | Phaser.GameObjects.Rectangle
-	private message!: Phaser.GameObjects.Text
+	private message!: MessageBox
 	private picker!: ItemPicker
 
 	constructor() {
@@ -32,8 +33,7 @@ export class CatchScene extends Phaser.Scene {
 		this.cameras.main.fadeIn(250, 255, 255, 255)
 		this.drawCloseUp()
 
-		this.message = addMessage(this, CAT_X, 108)
-		this.message.setFontSize(20)
+		this.message = new MessageBox(this, 66)
 		this.message.setText(`${this.cat.name} โผล่มาแล้ว!\nอยากได้อะไรนะ?`)
 
 		this.picker = new ItemPicker(this, (item, icon) => this.give(item, icon))

@@ -1,10 +1,10 @@
 import * as Phaser from "phaser"
+import { MessageBox } from "../objects/MessageBox"
 import { SHAKE_RADIUS, SHELF_ITEMS } from "../data/luckyRoom"
 import { BED, Lucky } from "../objects/Lucky"
 import { progress, saveScene } from "../state/progress"
 import {
 	addBackground,
-	addMessage,
 	addNavbar,
 	addProp,
 	enableRoomScroll,
@@ -22,7 +22,7 @@ type Phase = "search" | "shake" | "done"
 
 export class LuckyRoomScene extends Phaser.Scene {
 	private phase: Phase = "search"
-	private message!: Phaser.GameObjects.Text
+	private message!: MessageBox
 	private lucky!: Lucky
 	private roomLocked = false // true while the finger is shaking the treat
 
@@ -36,7 +36,7 @@ export class LuckyRoomScene extends Phaser.Scene {
 		this.roomLocked = false
 		enableRoomScroll(this, () => !this.roomLocked)
 		this.cameras.main.scrollX = LUCKY_VIEW
-		this.message = addMessage(this, 180, 98)
+		this.message = new MessageBox(this, 66)
 		this.lucky = new Lucky(this, progress.hasTicket, () => {
 			this.lucky.rollOver()
 			this.message.setText("ลักกี้: Zzz... ไม่ลุกหรอก")

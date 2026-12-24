@@ -26,7 +26,7 @@ export class ItemPicker {
 				.text(x, CARD_Y + 29, item.label, {
 					fontFamily: GAME_TEXT.fontFamily,
 					fontStyle: "bold",
-					fontSize: "12px",
+					fontSize: "13px",
 					color: "#3a1a1c",
 					padding: { y: 4 },
 				})

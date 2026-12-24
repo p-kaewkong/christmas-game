@@ -1,13 +1,14 @@
 import * as Phaser from "phaser"
-import { addBackground, addMessage, addNavbar } from "../ui"
+import { addBackground, addNavbar } from "../ui"
 import { CatSprite } from "../objects/CatSprite"
+import { MessageBox } from "../objects/MessageBox"
 import { LiloShadow } from "../objects/LiloShadow"
 import { progress, saveScene } from "../state/progress"
 import { LILO_SCALE, LILO_SEAT, SHADOWS } from "../data/liloRoom"
 
 export class LiloRoomScene extends Phaser.Scene {
 	private shadows: LiloShadow[] = []
-	private message!: Phaser.GameObjects.Text
+	private message!: MessageBox
 
 	constructor() {
 		super("LiloRoom")
@@ -15,11 +16,10 @@ export class LiloRoomScene extends Phaser.Scene {
 
 	create() {
 		this.shadows = [] // create() runs on EVERY entry, so start clean
-		const { width } = this.scale
 		const real_lilo_index = Math.floor(Math.random() * SHADOWS.length)
 
 		addBackground(this, "liloRoom")
-		this.message = addMessage(this, width / 2, 100)
+		this.message = new MessageBox(this, 66)
 
 		if (progress.liloRoomDone) {
 			const lilo =
@@ -32,7 +32,7 @@ export class LiloRoomScene extends Phaser.Scene {
 		}
 
 		this.cameras.main.shake(300, 0.01) // Lilo jumps on you!
-		this.message.setText("มีอะไรกระโดดใส่! แตะเงาให้วงเต็ม")
+		this.message.setText("มีอะไรกระโดดใส่!\nแตะเงาให้วงเต็ม")
 
 		SHADOWS.forEach((spot, idx) => {
 			// TODO 9: new LiloShadow(...) with isReal = idx === REAL_LILO_INDEX,

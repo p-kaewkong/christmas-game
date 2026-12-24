@@ -1,20 +1,21 @@
 import * as Phaser from "phaser"
 import {
 	addBackground,
-	addMessage,
 	addNavbar,
 	enableRoomScroll,
 } from "../ui"
 import { ROOM_WIDTH, SCREEN_WIDTH } from "../constant"
 import { CAT_TOTAL, DECOYS, CAT_IDS_IN_ROOM } from "../data/catsRoom"
 import { progress } from "../state/progress"
+import { MessageBox } from "../objects/MessageBox"
 import { Cat } from "../objects/Cat"
 import { HidingSpots } from "../objects/HidingSpots"
 
 const LOOK_MS = 450 // time to see the cat come out before the close-up
+const MESSAGE_MS = 3000
 
 export class CatsRoomScene extends Phaser.Scene {
-	private message!: Phaser.GameObjects.Text
+	private message!: MessageBox
 	private counter!: Phaser.GameObjects.Text
 	private isBusy = false // a cat was tapped: wait until it is caught or gone
 
@@ -36,7 +37,7 @@ export class CatsRoomScene extends Phaser.Scene {
 				.setInteractive()
 			zone.on("pointerup", (pointer: Phaser.Input.Pointer) => {
 				if (pointer.getDistance() > 10) return
-				this.message.setText(decoy.line)
+				this.message.setText(decoy.line, MESSAGE_MS)
 			})
 		}
 
@@ -48,7 +49,7 @@ export class CatsRoomScene extends Phaser.Scene {
 		const front = addBackground(this, "catsRoomFront")
 		for (const cat of cats) cat.setFront(front)
 
-		this.message = addMessage(this, 180, 92)
+		this.message = new MessageBox(this, 66)
 
 		this.counter = addNavbar(this, { title: "ห้องแมว" }).status
 		this.updateCounter()
@@ -77,6 +78,7 @@ export class CatsRoomScene extends Phaser.Scene {
 			cat.isCaught
 				? `จับ ${cat.name} ได้แล้ว!`
 				: `${cat.name} วิ่งไปซ่อนที่อื่นแล้ว`,
+			MESSAGE_MS,
 		)
 	}
 }

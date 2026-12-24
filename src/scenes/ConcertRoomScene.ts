@@ -1,4 +1,5 @@
 import * as Phaser from "phaser"
+import { MessageBox } from "../objects/MessageBox"
 import type { CatId } from "../constant"
 import {
 	BEATMAP,
@@ -10,16 +11,21 @@ import {
 import { CatSynth } from "../objects/CatSynth"
 import { CatSprite } from "../objects/CatSprite"
 import { type Judgement, RhythmGame } from "../objects/RhythmGame"
-import { addBackground, addMessage, addNavbar, addWideButton } from "../ui"
+import { addBackground, addNavbar, GAME_TEXT, addWideButton } from "../ui"
 
 const CAT_RADIUS = 38
 const CUSHION_OFFSET = 48 // from the middle of a cat down to its cushion
 const SPRITE_SCALE = 1.5
 const COUNT_IN_SECONDS = 2
 const JUDGEMENT_TEXT: Record<Judgement, string> = {
-	perfect: "Perfect! ✨",
+	perfect: "Perfect!",
 	good: "Good!",
 	miss: "Miss...",
+}
+const JUDGEMENT_COLOR: Record<Judgement, string> = {
+	perfect: "#ffd75e",
+	good: "#b8f0a0",
+	miss: "#ff9a94",
 }
 
 type Phase = "ready" | "playing" | "ended"
@@ -30,7 +36,8 @@ export class ConcertRoomScene extends Phaser.Scene {
 	private rhythm = new RhythmGame(BEATMAP)
 	private autoNotes = BEATMAP.filter((note) => note.auto)
 	private rings!: Phaser.GameObjects.Graphics
-	private message!: Phaser.GameObjects.Text
+	private judgementText!: Phaser.GameObjects.Text
+	private message!: MessageBox
 	private scoreText!: Phaser.GameObjects.Text
 	private catShapes = new Map<CatId, CatSprite | Phaser.GameObjects.Arc>()
 
@@ -47,11 +54,14 @@ export class ConcertRoomScene extends Phaser.Scene {
 		for (const cat of CONCERT_CATS) this.addCat(cat)
 		this.rings = this.add.graphics()
 
-		this.message = addMessage(this, 180, 170)
+		this.message = new MessageBox(this, 92)
+		this.judgementText = this.add
+			.text(180, 180, "", { ...GAME_TEXT, fontSize: "34px", strokeThickness: 6 })
+			.setOrigin(0.5)
 		this.scoreText = addNavbar(this, { title: "คอนเสิร์ต" }).status
 
 		this.message.setText(
-			"คอนเสิร์ตแมว 8 ตัว 🎄\n\nแตะแมวตอนวงหดมาชนตัว\nเปิดเสียงด้วยนะ",
+			"คอนเสิร์ตแมว 8 ตัว 🎄\nแตะแมวตอนวงหดมาชนตัว\nเปิดเสียงด้วยนะ",
 		)
 		addWideButton(this, 180, 275, "เริ่มเลย!", () => this.startSong())
 
@@ -63,7 +73,7 @@ export class ConcertRoomScene extends Phaser.Scene {
 		if (this.phase !== "playing" || !this.synth) return
 
 		const time = this.synth.time
-		if (time < 0) this.message.setText("เตรียมตัว...")
+		this.message.setText(time < 0 ? "เตรียมตัว..." : "")
 
 		for (const note of this.rhythm.takeMissed(time)) this.showJudgement("miss", note.cat)
 		while (this.autoNotes[0] && this.autoNotes[0].time <= time) {
@@ -94,7 +104,7 @@ export class ConcertRoomScene extends Phaser.Scene {
 		this.rings.clear()
 		const { perfect, good, miss } = this.rhythm.counts
 		this.message.setText(
-			`🎄 Merry Christmas 🎄\nHope You Enjoy this Game\n\nคะแนน ${this.rhythm.score}\nPerfect ${perfect}  Good ${good}  Miss ${miss}`,
+			`🎄 Merry Christmas 🎄\nHope You Enjoy this Game\nคะแนน ${this.rhythm.score}\nPerfect ${perfect}  Good ${good}  Miss ${miss}`,
 		)
 		addWideButton(this, 180, 275, "เล่นอีกครั้ง", () => this.startSong())
 	}
@@ -123,7 +133,19 @@ export class ConcertRoomScene extends Phaser.Scene {
 	}
 
 	private showJudgement(judgement: Judgement, id: CatId) {
-		this.message.setText(JUDGEMENT_TEXT[judgement])
+		this.judgementText
+			.setText(JUDGEMENT_TEXT[judgement])
+			.setColor(JUDGEMENT_COLOR[judgement])
+			.setAlpha(1)
+			.setScale(1.25)
+		this.tweens.killTweensOf(this.judgementText)
+		this.tweens.add({ targets: this.judgementText, scale: 1, duration: 120 })
+		this.tweens.add({
+			targets: this.judgementText,
+			alpha: 0,
+			delay: 500,
+			duration: 250,
+		})
 		if (judgement !== "miss") return
 		const shape = this.catShapes.get(id)
 		if (!shape) return
@@ -154,11 +176,8 @@ export class ConcertRoomScene extends Phaser.Scene {
 		this.catShapes.set(cat.id, sprite ?? circle)
 		this.add
 			.text(cat.x, sprite ? cat.y + 62 : cat.y, cat.name, {
+				...GAME_TEXT,
 				fontSize: "14px",
-				color: sprite ? "#fff" : "#222",
-				stroke: "#000",
-				strokeThickness: sprite ? 3 : 0,
-				padding: { y: 6 },
 			})
 			.setOrigin(0.5)
 			.setDepth(1) // over the ears of the cat in front

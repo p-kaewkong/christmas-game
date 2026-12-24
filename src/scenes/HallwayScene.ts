@@ -1,6 +1,7 @@
 import * as Phaser from "phaser"
 import { isConcertRoomUnlocked, isLuckyRoomUnlocked } from "../state/progress"
-import { addBackground, addMessage } from "../ui"
+import { MessageBox } from "../objects/MessageBox"
+import { addBackground } from "../ui"
 
 // Tap areas, placed over the doors and the stage in the picture
 const DOORS = [
@@ -46,7 +47,7 @@ export class HallwayScene extends Phaser.Scene {
 	create(data: { fromOutside?: boolean }) {
 		if (data.fromOutside) this.cameras.main.fadeIn(400, 30, 12, 8)
 		addBackground(this, this.pickBackground())
-		const message = addMessage(this, 180, 412)
+		const message = new MessageBox(this, 390)
 
 		for (const door of DOORS) {
 			if (door.scene === "ConcertRoom" && !door.isUnlocked()) continue
@@ -55,7 +56,7 @@ export class HallwayScene extends Phaser.Scene {
 				.setInteractive({ useHandCursor: true })
 				.on("pointerup", () => {
 					if (door.isUnlocked()) this.scene.start(door.scene)
-					else message.setText("ยังเข้าไม่ได้นะ 🔒")
+					else message.setText("ยังเข้าไม่ได้นะ 🔒", 2500)
 				})
 		}
 	}

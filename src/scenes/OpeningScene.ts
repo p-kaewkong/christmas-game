@@ -26,7 +26,7 @@ export class OpeningScene extends Phaser.Scene {
 	// Always the first scene, so it loads the pictures of every room
 	preload() {
 		const loading = this.add
-			.text(180, 320, "Loading...", { fontSize: "18px", color: "#fff" })
+			.text(180, 320, "Loading...", { ...GAME_TEXT, fontSize: "18px" })
 			.setOrigin(0.5)
 		this.load.once(Phaser.Loader.Events.COMPLETE, () => loading.destroy())
 
