@@ -1,5 +1,5 @@
 import * as Phaser from "phaser"
-import { addBackButton, addMessage } from "../ui"
+import { addBackButton, addBackground, addMessage } from "../ui"
 import { LiloShadow } from "../objects/LiloShadow"
 import { progress, saveScene } from "../state/progress"
 import { SHADOWS } from "../data/liloRoom"
@@ -14,11 +14,10 @@ export class LiloRoomScene extends Phaser.Scene {
 
 	create() {
 		this.shadows = [] // create() runs on EVERY entry, so start clean
-		const { width, height } = this.scale
+		const { width } = this.scale
 		const real_lilo_index = Math.floor(Math.random() * SHADOWS.length)
 
-		this.add.rectangle(width / 2, height / 2, width, height, 0x111122) // dark room
-		this.add.rectangle(width / 2, 420, 260, 160, 0x2a3a5a) // bed
+		addBackground(this, "liloRoom")
 		this.message = addMessage(this, width / 2, 100)
 
 		if (progress.liloRoomDone) {

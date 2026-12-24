@@ -1,0 +1,12 @@
+// Small things to tap or drag, in public/assets/props. Each picture is 64×64.
+export const PROPS = {
+	treat: "treat.png",
+	treatOpen: "treat-open.png",
+	ticket: "ticket.png",
+	ball: "ball.png",
+	star: "star.png",
+	teddy: "teddy.png",
+	stocking: "stocking.png",
+	book: "book.png",
+} as const
+export type PropKey = keyof typeof PROPS

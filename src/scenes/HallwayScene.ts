@@ -1,41 +1,39 @@
 import * as Phaser from "phaser"
 import { isConcertRoomUnlocked, isLuckyRoomUnlocked } from "../state/progress"
+import { addBackground, addMessage } from "../ui"
 
+// Tap areas, placed over the doors and the stage in the picture
 const DOORS = [
 	{
-		scene: "CatsRoom",
-		label: "ห้องแมว",
-		x: 48,
-		y: 320,
-		w: 24,
-		h: 115,
+		scene: "CatsRoom", // left
+		x: 44,
+		y: 330,
+		w: 72,
+		h: 280,
 		isUnlocked: () => true,
-	}, // ซ้าย
+	},
 	{
-		scene: "LiloRoom",
-		label: "ห้องนอน 1",
-		x: 312,
-		y: 320,
-		w: 24,
-		h: 115,
+		scene: "LiloRoom", // right
+		x: 316,
+		y: 330,
+		w: 72,
+		h: 280,
 		isUnlocked: () => true,
-	}, // ขวา
+	},
 	{
-		scene: "LuckyRoom",
-		label: "ห้องนอน 2",
+		scene: "LuckyRoom", // far end
 		x: 180,
-		y: 64,
-		w: 98,
-		h: 24,
-		isUnlocked: () => isLuckyRoomUnlocked(),
-	}, // บน
-	{
-		scene: "ConcertRoom",
-		label: "ห้องคอนเสิร์ต",
-		x: 180,
-		y: 320,
+		y: 295,
 		w: 100,
-		h: 100,
+		h: 190,
+		isUnlocked: () => isLuckyRoomUnlocked(),
+	},
+	{
+		scene: "ConcertRoom", // the stage in the middle
+		x: 180,
+		y: 465,
+		w: 170,
+		h: 150,
 		isUnlocked: () => isConcertRoomUnlocked(),
 	},
 ]
@@ -46,36 +44,23 @@ export class HallwayScene extends Phaser.Scene {
 	}
 
 	create() {
-		const isConcertSceneUnlocked = isConcertRoomUnlocked()
-		// Background
-		this.add.rectangle(180, 320, 360, 640, 0x8b5a2b) // wall
-		this.add.rectangle(180, 320, 360, 20, 0x000000) // floor line
-		this.add.rectangle(180, 320, 360, 40, 0xdeb887) // floor
+		addBackground(this, this.pickBackground())
+		const message = addMessage(this, 180, 412)
 
-		const lockedText = this.add
-			.text(180, 200, "", {
-				fontSize: "24px",
-				color: "#fff",
-				padding: { y: 8 },
-			})
-			.setOrigin(0.5)
-
-		DOORS.forEach((door) => {
-			if (door.scene === "ConcertRoom" && !isConcertSceneUnlocked) return
-			this.add.rectangle(door.x, door.y, door.w, door.h, 0x00ff00, 0.5)
+		for (const door of DOORS) {
+			if (door.scene === "ConcertRoom" && !door.isUnlocked()) continue
 			this.add
-				.text(door.x, door.y, door.label, { fontSize: "16px", color: "#fff", padding: { y: 6 } })
-				.setOrigin(0.5)
-
-			// Add hit zone
-			const hit = this.add
-				.zone(door.x, door.y, door.w + 40, door.h + 40)
+				.zone(door.x, door.y, door.w, door.h)
 				.setInteractive({ useHandCursor: true })
+				.on("pointerup", () => {
+					if (door.isUnlocked()) this.scene.start(door.scene)
+					else message.setText("ยังเข้าไม่ได้นะ 🔒")
+				})
+		}
+	}
 
-			hit.on("pointerup", () => {
-				if (door.isUnlocked()) this.scene.start(door.scene)
-				else lockedText.setText("ยังเข้าไม่ได้นะ 🔒")
-			})
-		})
+	private pickBackground() {
+		if (isConcertRoomUnlocked()) return "hallwayStage"
+		return isLuckyRoomUnlocked() ? "hallwayUnlocked" : "hallwayLocked"
 	}
 }

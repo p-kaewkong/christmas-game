@@ -1,24 +1,31 @@
 import * as Phaser from "phaser"
 import { DRAIN_PER_SECOND, FILL_PER_PIXEL } from "../data/luckyRoom"
+import { CatSprite } from "./CatSprite"
 import { ProgressRing } from "./ProgressRing"
 
 type LuckyState = "asleep" | "awake"
 
 export const BED = { x: 650, y: 505 } // on top of the gift boxes
 const FLOOR = { x: 530, y: 585 } // beside it
+const FOOT_OFFSET = 30 // from the middle of his body down to what he lies on
+const SPRITE_SCALE = 1.5
 
 export class Lucky {
 	private scene: Phaser.Scene
 	private state: LuckyState = "asleep"
-	private shape: Phaser.GameObjects.Ellipse
+	private sprite?: CatSprite
+	private shape: CatSprite | Phaser.GameObjects.Ellipse // what the player sees
+	private breathing?: Phaser.Tweens.Tween
+	private rolling?: Phaser.Tweens.Tween
 	private zzz: Phaser.GameObjects.Text
 	private ring: ProgressRing // the same component as in LiloRoom
 
 	constructor(scene: Phaser.Scene, isAwake: boolean, onTap: () => void) {
 		this.scene = scene
-		this.shape = scene.add
-			.ellipse(BED.x, BED.y, 110, 60, 0xa0a0a8)
-			.setInteractive()
+		this.sprite = CatSprite.create(scene, "lucky")
+		this.shape = this.sprite ?? scene.add.ellipse(0, 0, 110, 60, 0xa0a0a8)
+		this.shape.setPosition(BED.x, this.footY(BED.y)).setInteractive()
+		this.sprite?.setScale(SPRITE_SCALE)
 		this.shape.on("pointerup", (pointer: Phaser.Input.Pointer) => {
 			if (pointer.getDistance() > 10) return // that was a scroll
 			if (this.state === "asleep") onTap()
@@ -33,14 +40,24 @@ export class Lucky {
 
 		if (isAwake) {
 			this.state = "awake"
-			this.shape.setPosition(FLOOR.x, FLOOR.y)
+			this.shape.setPosition(FLOOR.x, this.footY(FLOOR.y))
 			this.zzz.setVisible(false)
+		} else {
+			this.sprite?.sleep()
+			this.breathing = scene.tweens.add({
+				targets: this.shape,
+				scaleY: this.shape.scaleY * 1.04,
+				duration: 1300,
+				ease: "Sine.easeInOut",
+				yoyo: true,
+				repeat: -1,
+			})
 		}
 	}
 
 	rollOver() {
-		if (this.scene.tweens.isTweening(this.shape)) return
-		this.scene.tweens.add({
+		if (this.rolling?.isPlaying()) return
+		this.rolling = this.scene.tweens.add({
 			targets: this.shape,
 			angle: 8,
 			duration: 150,
@@ -52,8 +69,9 @@ export class Lucky {
 		this.ring.setVisible(true)
 	}
 
+	// Only asked while he sleeps on the box
 	distanceTo(x: number, y: number) {
-		return Phaser.Math.Distance.Between(this.shape.x, this.shape.y, x, y)
+		return Phaser.Math.Distance.Between(BED.x, BED.y, x, y)
 	}
 
 	// Returns true at the moment he gives up and climbs off the box
@@ -74,8 +92,24 @@ export class Lucky {
 		this.state = "awake"
 		this.zzz.setVisible(false)
 		this.ring.finish()
-		this.scene.tweens.add({ targets: this.shape, ...FLOOR, duration: 700 })
+		this.breathing?.stop()
+		this.rolling?.stop()
+		this.shape.setAngle(0).setScale(this.sprite ? SPRITE_SCALE : 1)
+		this.sprite?.liftHead()
+		this.scene.tweens.add({
+			targets: this.shape,
+			x: FLOOR.x,
+			y: this.footY(FLOOR.y),
+			delay: 300,
+			duration: 700,
+			onComplete: () => {
+				this.sprite?.cheer()
+				this.showHeart()
+			},
+		})
+	}
 
+	private showHeart() {
 		const heart = this.scene.add
 			.text(FLOOR.x, FLOOR.y - 50, "❤️", { fontSize: "28px", padding: { y: 6 } })
 			.setOrigin(0.5)
@@ -83,8 +117,12 @@ export class Lucky {
 			targets: heart,
 			y: FLOOR.y - 100,
 			alpha: 0,
-			delay: 700,
 			duration: 1400,
 		})
+	}
+
+	// A drawn cat is placed by its paws, the plain shape by its middle
+	private footY(middleY: number) {
+		return this.sprite ? middleY + FOOT_OFFSET : middleY
 	}
 }

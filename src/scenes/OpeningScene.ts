@@ -1,9 +1,37 @@
 import * as Phaser from "phaser"
+import { BACKGROUNDS } from "../data/backgrounds"
+import { CAT_FRAME_SIZE, CAT_SHEETS } from "../data/catSprites"
+import { PROPS } from "../data/props"
 import { resetProgress } from "../state/progress"
+import { addBackground } from "../ui"
+
+const DOOR_OPEN_MS = 700 // time to see the open door before going in
 
 export class OpeningScene extends Phaser.Scene {
 	constructor() {
 		super("Opening")
+	}
+
+	// Always the first scene, so it loads the pictures of every room
+	preload() {
+		const loading = this.add
+			.text(180, 320, "Loading...", { fontSize: "18px", color: "#fff" })
+			.setOrigin(0.5)
+		this.load.once(Phaser.Loader.Events.COMPLETE, () => loading.destroy())
+
+		this.load.setPath("assets/bg")
+		for (const [key, file] of Object.entries(BACKGROUNDS))
+			this.load.image(key, file)
+
+		this.load.setPath("assets/props")
+		for (const [key, file] of Object.entries(PROPS)) this.load.image(key, file)
+
+		this.load.setPath("assets/cats")
+		for (const [id, sheet] of Object.entries(CAT_SHEETS))
+			this.load.spritesheet(id, sheet.file, {
+				frameWidth: CAT_FRAME_SIZE,
+				frameHeight: CAT_FRAME_SIZE,
+			})
 	}
 
 	create() {
@@ -16,8 +44,8 @@ export class OpeningScene extends Phaser.Scene {
 			return
 		}
 
-		// placeholder townhouse
-		this.add.rectangle(180, 380, 260, 400, 0xf3e3c8)
+		addBackground(this, "houseClosed")
+		const openDoor = addBackground(this, "houseOpen")?.setVisible(false)
 
 		const date = this.add
 			.text(180, 60, "", { fontSize: "28px", color: "#fff" })
@@ -39,11 +67,18 @@ export class OpeningScene extends Phaser.Scene {
 			callback: tick,
 		})
 
-		this.add
-			.text(180, 600, "Tap To Start", { fontSize: "18px", color: "#fff" })
+		const hint = this.add
+			.text(180, 620, "Tap To Start", {
+				fontSize: "18px",
+				color: "#fff",
+				stroke: "#1a1941",
+				strokeThickness: 4,
+			})
 			.setOrigin(0.5)
 		this.input.once("pointerdown", () => {
-			this.scene.start("Hallway")
+			openDoor?.setVisible(true)
+			hint.setVisible(false)
+			this.time.delayedCall(DOOR_OPEN_MS, () => this.scene.start("Hallway"))
 		})
 	}
 }

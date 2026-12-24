@@ -1,10 +1,21 @@
 import * as Phaser from "phaser"
-import { ROOM_WIDTH, SCREEN_HEIGHT } from "./constant"
+import { ROOM_WIDTH, SCREEN_HEIGHT, WARM_LIGHT } from "./constant"
 import type { BackgroundKey } from "./data/backgrounds"
+import type { PropKey } from "./data/props"
 
 export function addBackground(scene: Phaser.Scene, key: BackgroundKey) {
 	if (!scene.textures.exists(key)) return
 	return scene.add.image(0, 0, key).setOrigin(0)
+}
+
+export function addProp(
+	scene: Phaser.Scene,
+	x: number,
+	y: number,
+	key: PropKey,
+	scale = 1,
+) {
+	return scene.add.image(x, y, key).setScale(scale).setTint(WARM_LIGHT)
 }
 
 export function enableRoomScroll(

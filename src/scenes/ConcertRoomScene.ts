@@ -8,10 +8,13 @@ import {
 	SONG_SECONDS,
 } from "../data/concert"
 import { CatSynth } from "../objects/CatSynth"
+import { CatSprite } from "../objects/CatSprite"
 import { type Judgement, RhythmGame } from "../objects/RhythmGame"
-import { addBackButton, addMessage } from "../ui"
+import { addBackButton, addBackground, addMessage } from "../ui"
 
 const CAT_RADIUS = 38
+const CUSHION_OFFSET = 48 // from the middle of a cat down to its cushion
+const SPRITE_SCALE = 1.5
 const COUNT_IN_SECONDS = 2
 const JUDGEMENT_TEXT: Record<Judgement, string> = {
 	perfect: "Perfect! ✨",
@@ -29,8 +32,7 @@ export class ConcertRoomScene extends Phaser.Scene {
 	private rings!: Phaser.GameObjects.Graphics
 	private message!: Phaser.GameObjects.Text
 	private scoreText!: Phaser.GameObjects.Text
-	private catShapes = new Map<CatId, Phaser.GameObjects.Arc>()
-	private snow: Phaser.GameObjects.Arc[] = []
+	private catShapes = new Map<CatId, CatSprite | Phaser.GameObjects.Arc>()
 
 	constructor() {
 		super("ConcertRoom")
@@ -40,7 +42,7 @@ export class ConcertRoomScene extends Phaser.Scene {
 		this.phase = "ready"
 		this.input.addPointer(1) // two thumbs
 
-		this.drawStage()
+		addBackground(this, "concert")
 		this.catShapes = new Map()
 		for (const cat of CONCERT_CATS) this.addCat(cat)
 		this.rings = this.add.graphics()
@@ -60,8 +62,7 @@ export class ConcertRoomScene extends Phaser.Scene {
 		this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.stopSound())
 	}
 
-	update(_time: number, delta: number) {
-		this.moveSnow(delta / 1000)
+	update() {
 		if (this.phase !== "playing" || !this.synth) return
 
 		const time = this.synth.time
@@ -117,9 +118,11 @@ export class ConcertRoomScene extends Phaser.Scene {
 		this.synth?.meow(this.findCat(id).semitone)
 		const shape = this.catShapes.get(id)
 		if (!shape) return
+		const size = shape instanceof CatSprite ? SPRITE_SCALE : 1
+		if (shape instanceof CatSprite) shape.sing()
 		this.tweens.killTweensOf(shape)
-		shape.setScale(1.2)
-		this.tweens.add({ targets: shape, scale: 1, duration: 200 })
+		shape.setScale(size * 1.2)
+		this.tweens.add({ targets: shape, scale: size, duration: 200 })
 	}
 
 	private showJudgement(judgement: Judgement, id: CatId) {
@@ -143,16 +146,21 @@ export class ConcertRoomScene extends Phaser.Scene {
 	}
 
 	private addCat(cat: ConcertCat) {
-		const shape = this.add
-			.circle(cat.x, cat.y, CAT_RADIUS, cat.color)
+		const sprite = CatSprite.create(this, cat.id)
+		sprite?.setPosition(cat.x, cat.y + CUSHION_OFFSET).setScale(SPRITE_SCALE)
+		// The circle is always the tap area; with a drawing it is see-through
+		const circle = this.add
+			.circle(cat.x, cat.y, CAT_RADIUS, cat.color, sprite ? 0 : 1)
 			.setInteractive()
 		// pointerdown, not pointerup: rhythm needs the moment the finger lands
-		shape.on("pointerdown", () => this.onCatTapped(cat.id))
-		this.catShapes.set(cat.id, shape)
+		circle.on("pointerdown", () => this.onCatTapped(cat.id))
+		this.catShapes.set(cat.id, sprite ?? circle)
 		this.add
-			.text(cat.x, cat.y, cat.name, {
+			.text(cat.x, sprite ? cat.y + 62 : cat.y, cat.name, {
 				fontSize: "14px",
-				color: "#222",
+				color: sprite ? "#fff" : "#222",
+				stroke: "#000",
+				strokeThickness: sprite ? 3 : 0,
 				padding: { y: 6 },
 			})
 			.setOrigin(0.5)
@@ -172,27 +180,6 @@ export class ConcertRoomScene extends Phaser.Scene {
 			button.destroy()
 			onTap()
 		})
-	}
-
-	private drawStage() {
-		this.add.rectangle(180, 320, 360, 640, 0x10182e)
-		this.add.rectangle(180, 180, 330, 250, 0x243a66)
-		this.snow = Array.from({ length: 24 }, () =>
-			this.add.circle(
-				Phaser.Math.Between(18, 342),
-				Phaser.Math.Between(58, 300),
-				Phaser.Math.Between(1, 3),
-				0xffffff,
-				0.6,
-			),
-		)
-	}
-
-	private moveSnow(deltaSeconds: number) {
-		for (const flake of this.snow) {
-			flake.y += (12 + flake.radius * 10) * deltaSeconds
-			if (flake.y > 302) flake.y = 58
-		}
 	}
 
 	private findCat(id: CatId): ConcertCat {

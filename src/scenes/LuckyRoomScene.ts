@@ -1,8 +1,21 @@
 import * as Phaser from "phaser"
 import { SHAKE_RADIUS, SHELF_ITEMS } from "../data/luckyRoom"
-import { Lucky } from "../objects/Lucky"
+import { BED, Lucky } from "../objects/Lucky"
 import { progress, saveScene } from "../state/progress"
-import { addBackButton, addMessage } from "../ui"
+import {
+	addBackButton,
+	addBackground,
+	addMessage,
+	addProp,
+	enableRoomScroll,
+} from "../ui"
+import { SCREEN_WIDTH } from "../constant"
+
+const LUCKY_VIEW = BED.x - SCREEN_WIDTH / 2 // camera position with Lucky in the middle
+const TREAT_START = { x: BED.x - 90, y: 300 } // in view, but too far away to smell
+
+const ITEM_SCALE = 0.75 // fits a shelf box
+const TICKET_SCALE = 1.5
 
 // search the shelves → shake the treat near Lucky → take the ticket
 type Phase = "search" | "shake" | "done"
@@ -11,6 +24,7 @@ export class LuckyRoomScene extends Phaser.Scene {
 	private phase: Phase = "search"
 	private message!: Phaser.GameObjects.Text
 	private lucky!: Lucky
+	private roomLocked = false // true while the finger is shaking the treat
 
 	constructor() {
 		super("LuckyRoom")
@@ -18,7 +32,10 @@ export class LuckyRoomScene extends Phaser.Scene {
 
 	create() {
 		this.phase = progress.hasTicket ? "done" : "search"
-		this.drawRoom()
+		addBackground(this, "luckyRoom")
+		this.roomLocked = false
+		enableRoomScroll(this, () => !this.roomLocked)
+		this.cameras.main.scrollX = LUCKY_VIEW
 		this.message = addMessage(this, 180, 70)
 		this.lucky = new Lucky(this, progress.hasTicket, () => {
 			this.lucky.rollOver()
@@ -30,7 +47,7 @@ export class LuckyRoomScene extends Phaser.Scene {
 			this.showTicket()
 			return
 		}
-		this.message.setText("ลักกี้หลับทับกล่องของขวัญ\nลองหาของโปรดบนชั้นดูสิ")
+		this.message.setText("ลักกี้หลับทับกล่องของขวัญ\nปัดจอไปหาของโปรดบนชั้นดูสิ")
 		this.addShelfItems()
 	}
 
@@ -38,22 +55,17 @@ export class LuckyRoomScene extends Phaser.Scene {
 		if (this.phase === "shake") this.lucky.update(delta / 1000)
 	}
 
-	private drawRoom() {
-		this.add.rectangle(180, 320, 360, 640, 0x4a3f5c) // wall
-		this.add.rectangle(180, 145, 240, 70, 0xbcd4ea) // window
-		this.add.rectangle(180, 332, 240, 12, 0xc98b5a) // table
-		this.add.rectangle(180, 302, 90, 48, 0xe05a5a) // gift box
-		this.add.rectangle(180, 302, 10, 48, 0xffd98a) // ribbon
-		this.add.rectangle(180, 512, 280, 180, 0x9c6b3f) // shelves
-		this.add.rectangle(180, 512, 280, 6, 0x6b4226)
-	}
-
 	private addShelfItems() {
 		for (const item of SHELF_ITEMS) {
-			const shape = this.add
-				.rectangle(item.x, item.y, 48, 48, item.color)
-				.setInteractive()
-			shape.on("pointerup", () => {
+			const shape = addProp(
+				this,
+				item.x,
+				item.y,
+				item.prop,
+				ITEM_SCALE,
+			).setInteractive()
+			shape.on("pointerup", (pointer: Phaser.Input.Pointer) => {
+				if (pointer.getDistance() > 10) return
 				if (this.phase !== "search") return
 				if (item.isTreat) {
 					shape.destroy()
@@ -67,13 +79,25 @@ export class LuckyRoomScene extends Phaser.Scene {
 
 	private startShaking(x: number, y: number) {
 		this.phase = "shake"
+		this.roomLocked = true
 		this.message.setText("เจอขนมแมวเลียแล้ว!\nลากไปเขย่าใกล้ๆ ลักกี้")
 		this.lucky.showRing()
 
-		const treat = this.add
-			.rectangle(x, y, 60, 22, 0xff9fb0)
-			.setAngle(-20)
-			.setInteractive({ draggable: true })
+		const treat = addProp(this, x, y, "treatOpen").setDepth(2)
+		// Walk back to Lucky with the treat; it can be dragged once we are there
+		this.tweens.add({
+			targets: this.cameras.main,
+			scrollX: LUCKY_VIEW,
+			duration: 900,
+			ease: "Sine.easeInOut",
+		})
+		this.tweens.add({
+			targets: treat,
+			...TREAT_START,
+			duration: 900,
+			ease: "Sine.easeInOut",
+			onComplete: () => treat.setInteractive({ draggable: true }),
+		})
 		treat.on(
 			"drag",
 			(_pointer: Phaser.Input.Pointer, dragX: number, dragY: number) => {
@@ -95,6 +119,10 @@ export class LuckyRoomScene extends Phaser.Scene {
 
 	private openGift() {
 		this.phase = "done"
+		// The finger is still down from shaking: scroll again only from the next touch
+		this.input.once("pointerdown", () => {
+			this.roomLocked = false
+		})
 		saveScene("LuckyRoom") // save now, so closing the game here loses nothing
 		this.message.setText("ลักกี้ยอมลุกแล้ว!")
 		this.time.delayedCall(1200, () => this.showTicket())
@@ -102,16 +130,14 @@ export class LuckyRoomScene extends Phaser.Scene {
 
 	private showTicket() {
 		this.message.setText("ในกล่องมีตั๋วคอนเสิร์ต!\nแตะตั๋วเพื่อไปดูที่ทางเดิน")
-		const ticket = this.add
-			.text(180, 290, "🎫 TICKET", {
-				fontSize: "20px",
-				color: "#333",
-				backgroundColor: "#ffd98a",
-				padding: { x: 14, y: 14 },
-			})
-			.setOrigin(0.5)
-			.setInteractive({ useHandCursor: true })
+		const ticket = addProp(
+			this,
+			BED.x,
+			BED.y + 20,
+			"ticket",
+			TICKET_SCALE,
+		).setInteractive({ useHandCursor: true })
 		ticket.on("pointerup", () => this.scene.start("Hallway"))
-		this.tweens.add({ targets: ticket, y: 225, duration: 600 })
+		this.tweens.add({ targets: ticket, y: BED.y - 60, duration: 600 })
 	}
 }

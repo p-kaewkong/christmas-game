@@ -6,6 +6,9 @@ import {
 	type Item,
 } from "../data/catsRoom"
 import { catchCat, progress } from "../state/progress"
+import { CatSprite } from "./CatSprite"
+
+const FLOOR_OFFSET = 16 // from the middle of a spot down to the floor
 
 type CatState = "hidden" | "revealed" | "caught"
 
@@ -14,7 +17,8 @@ export class Cat {
 	private readonly info: CatInfo
 	private state: CatState
 	private shadow: Phaser.GameObjects.Ellipse
-	private shape: Phaser.GameObjects.Rectangle
+	private sprite?: CatSprite
+	private shape: CatSprite | Phaser.GameObjects.Rectangle // what the player sees
 	private spotIndex = 0
 
 	constructor(
@@ -29,7 +33,8 @@ export class Cat {
 		if (progress.caughtCats.has(id)) this.state = "caught"
 		else this.state = "hidden"
 		this.shadow = scene.add.ellipse(x, y + 12, 44, 16, 0x000000, 0.5)
-		this.shape = scene.add.rectangle(x, y, 32, 32, 0xffffff)
+		this.sprite = CatSprite.create(scene, id)
+		this.shape = this.sprite ?? scene.add.rectangle(x, y, 32, 32, 0xffffff)
 		this.placeAtSpot()
 
 		this.shadow.setInteractive()
@@ -56,6 +61,7 @@ export class Cat {
 		this.state = "caught"
 		catchCat(this.id)
 		this.render()
+		this.sprite?.cheer()
 	}
 
 	likes(item: Item): boolean {
@@ -72,7 +78,7 @@ export class Cat {
 
 	private placeAtSpot() {
 		const { x, y } = this.info.spots[this.spotIndex]
-		this.shape.setPosition(x, y)
+		this.shape.setPosition(x, this.sprite ? y + FLOOR_OFFSET : y)
 		this.shadow.setPosition(x, y + 12)
 	}
 
@@ -87,7 +93,7 @@ export class Cat {
 				this.shadow.setVisible(true)
 				break
 			case "caught":
-				this.shadow.setVisible(false)
+				this.shadow.setVisible(this.sprite !== undefined) // a drawn cat keeps its shadow on the floor
 				this.shadow.disableInteractive()
 				this.shape.setVisible(true)
 				break
