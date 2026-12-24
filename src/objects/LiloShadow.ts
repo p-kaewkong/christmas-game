@@ -2,6 +2,8 @@ import * as Phaser from "phaser"
 import { ProgressRing } from "./ProgressRing"
 import { DRAIN_PER_SECOND, FILL_PER_TAP } from "../data/liloRoom"
 
+const RING_RADIUS = 60
+
 type ShadowState = "dark" | "lilo" | "poop"
 
 export class LiloShadow {
@@ -20,8 +22,14 @@ export class LiloShadow {
 	) {
 		this.scene = scene
 		this.isReal = isReal
-		this.body = scene.add.ellipse(x, y, 90, 110, 0x555566, 0.6).setInteractive()
-		this.ring = new ProgressRing(scene, x, y, 60)
+		this.body = scene.add
+			.ellipse(x, y, 90, 110, 0x555566, 0.6)
+			// The tap area is the ring itself: a circle around the middle of the 90 × 110 body
+			.setInteractive(
+				new Phaser.Geom.Circle(45, 55, RING_RADIUS),
+				Phaser.Geom.Circle.Contains,
+			)
+		this.ring = new ProgressRing(scene, x, y, RING_RADIUS)
 
 		this.body.on("pointerup", () => {
 			if (this.state !== "dark") return
@@ -38,12 +46,12 @@ export class LiloShadow {
 	update(deltaSeconds: number) {
 		// TODO 5: only while "dark": drain the ring by DRAIN_PER_SECOND * deltaSeconds
 		if (this.state !== "dark") return
-		this.ring.drain(DRAIN_PER_SECOND * deltaSeconds)
+		this.ring.update(deltaSeconds, DRAIN_PER_SECOND)
 	}
 
 	private reveal() {
 		this.state = this.isReal ? "lilo" : "poop"
-		this.ring.setVisible(false)
+		this.ring.finish()
 		this.body.disableInteractive()
 		// TODO 6: "poop" → body.setFillStyle(0x6b4226, 1) and body.setSize(40, 30)
 		//         "lilo" → body.setFillStyle(0x333333, 1), then a tween moves it off the bed:
