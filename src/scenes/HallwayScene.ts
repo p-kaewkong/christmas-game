@@ -60,7 +60,7 @@ export class HallwayScene extends Phaser.Scene {
 				.setInteractive({ useHandCursor: true })
 				.on("pointerup", () => {
 					if (door.isUnlocked()) this.scene.start(door.scene)
-					else message.setText("ยังเข้าไม่ได้นะ 🔒", 2500)
+					else message.setText("ยังเข้าไม่ได้", 2500)
 				})
 		}
 	}

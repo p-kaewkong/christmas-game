@@ -35,7 +35,7 @@ export class CatchScene extends Phaser.Scene {
 		this.drawCloseUp()
 
 		this.message = new MessageBox(this, 66)
-		this.message.setText(`${this.cat.name} โผล่มาแล้ว!\nอยากได้อะไรนะ?`)
+		this.message.setText(`${this.cat.name}โผล่มาแล้ว!\nเลือกของที่น้องชอบ`)
 		playMrrow(this)
 
 		this.picker = new ItemPicker(this, (item, icon) => this.give(item, icon))

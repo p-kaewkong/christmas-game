@@ -29,13 +29,13 @@ export class LiloRoomScene extends Phaser.Scene {
 			const lilo = CatSprite.create(this, "lilo")
 			if (lilo) fallAsleep(this, lilo.setPosition(x, y).setScale(LILO_SCALE))
 			else this.add.ellipse(x, y, 110, 60, 0x333333).setOrigin(0.5, 1)
-			this.message.setText("Lilo หลับอยู่ข้างๆ คุณ")
+			this.message.setText("ลีโล่หลับอยู่ข้างๆ คุณ")
 			addNavbar(this, { title: "ห้องลีโล่" })
 			return
 		}
 
 		this.cameras.main.shake(300, 0.01) // Lilo jumps on you!
-		this.message.setText("มีอะไรกระโดดใส่!\nแตะเงาให้วงเต็ม")
+		this.message.setText("มีอะไรอยู่บนตัวคุณ")
 
 		SHADOWS.forEach((spot, idx) => {
 			// TODO 9: new LiloShadow(...) with isReal = idx === REAL_LILO_INDEX,
@@ -63,7 +63,7 @@ export class LiloRoomScene extends Phaser.Scene {
 		// real → message "เจอ Lilo แล้ว!", saveScene("LiloRoom"), hide every OTHER shadow
 		// fake → message "Lilo left you a gift 💩" (the shadow throws it)
 		if (shadow.isReal) {
-			this.message.setText("เจอ Lilo แล้ว!\nมานอนข้างๆ คุณด้วยล่ะ")
+			this.message.setText("ลีโล่ ลีโล่ววว มาแล้วว!\n")
 			saveScene("LiloRoom")
 			for (const other of this.shadows) {
 				if (!other.isReal) other.hide()

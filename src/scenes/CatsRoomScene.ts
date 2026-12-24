@@ -1,10 +1,6 @@
 import * as Phaser from "phaser"
 import { playMusic } from "../objects/backgroundMusic"
-import {
-	addBackground,
-	addNavbar,
-	enableRoomScroll,
-} from "../ui"
+import { addBackground, addNavbar, enableRoomScroll } from "../ui"
 import { ROOM_WIDTH, SCREEN_WIDTH } from "../constant"
 import { CAT_TOTAL, DECOYS, CAT_IDS_IN_ROOM } from "../data/catsRoom"
 import { progress } from "../state/progress"
@@ -67,7 +63,9 @@ export class CatsRoomScene extends Phaser.Scene {
 		cat.reveal()
 		this.message.setText("")
 		this.time.delayedCall(LOOK_MS, () => {
-			this.events.once(Phaser.Scenes.Events.RESUME, () => this.onCatchEnded(cat))
+			this.events.once(Phaser.Scenes.Events.RESUME, () =>
+				this.onCatchEnded(cat),
+			)
 			this.scene.launch("Catch", { cat })
 			this.scene.pause()
 		})
@@ -78,8 +76,8 @@ export class CatsRoomScene extends Phaser.Scene {
 		this.updateCounter()
 		this.message.setText(
 			cat.isCaught
-				? `จับ ${cat.name} ได้แล้ว!`
-				: `${cat.name} วิ่งไปซ่อนที่อื่นแล้ว`,
+				? `${cat.name}ติดคุณแล้ว!`
+				: `${cat.name}วิ่งไปซ่อนที่อื่นแล้ว`,
 			MESSAGE_MS,
 		)
 	}
