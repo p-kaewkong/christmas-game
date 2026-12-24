@@ -64,7 +64,7 @@ export class Cat {
 		if (this.state !== "hidden") return
 		this.state = "revealed"
 		this.comeInFront()
-		this.sprite?.setDark(false)
+		this.sprite?.setShadow(false)
 		this.scene.tweens.add({
 			targets: this.shape,
 			...this.spot.found,
@@ -108,7 +108,7 @@ export class Cat {
 		if (this.front) this.scene.children.moveBelow(this.shape, this.front)
 		if (spot.pose === "lie") this.sprite?.lieDown()
 		else this.sprite?.sit()
-		this.sprite?.setDark(isHidden && spot.dark === true)
+		this.sprite?.setShadow(isHidden)
 		this.tapArea.setPosition(x, y - (spot.pose === "lie" ? 18 : 34))
 		return spot
 	}
