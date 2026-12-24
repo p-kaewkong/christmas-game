@@ -10,6 +10,7 @@ export type CatSheet = {
 	happy: number // one frame
 	sing: number // one frame, for the concert
 	lie?: number // for low hiding places; a cat without it only sits
+	lieHappy?: number // the same, smiling
 	sleep?: number // Lucky only
 	waking?: number // Lucky only: head up, still lying down
 	footX: number // where the paws are inside a frame
@@ -26,6 +27,7 @@ export const CAT_SHEETS: Partial<Record<CatId, CatSheet>> = {
 		happy: 5,
 		sing: 16,
 		lie: 17,
+		lieHappy: 18,
 		footX: 31,
 		footY: 62,
 	},
@@ -35,6 +37,7 @@ export const CAT_SHEETS: Partial<Record<CatId, CatSheet>> = {
 		happy: 2,
 		sing: 2,
 		lie: 3,
+		lieHappy: 4,
 		footX: 32,
 		footY: 62,
 	},
@@ -53,6 +56,7 @@ export const CAT_SHEETS: Partial<Record<CatId, CatSheet>> = {
 		happy: 2,
 		sing: 2,
 		lie: 3,
+		lieHappy: 4,
 		footX: 32,
 		footY: 62,
 	},
@@ -62,6 +66,7 @@ export const CAT_SHEETS: Partial<Record<CatId, CatSheet>> = {
 		happy: 2,
 		sing: 2,
 		lie: 3,
+		lieHappy: 4,
 		footX: 32,
 		footY: 62,
 	},

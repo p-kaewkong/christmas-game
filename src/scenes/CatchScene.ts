@@ -3,15 +3,17 @@ import { SCREEN_HEIGHT, SCREEN_WIDTH } from "../constant"
 import type { Item } from "../data/catsRoom"
 import type { Cat } from "../objects/Cat"
 import { CatSprite } from "../objects/CatSprite"
+import { showAngryEmote, showHappyEmote } from "../objects/emotes"
 import { ItemPicker } from "../objects/ItemPicker"
 import { addBackground, addMessage, addNavbar } from "../ui"
 
 const ZOOM = 3
 const CAT_X = SCREEN_WIDTH / 2
 const FLOOR_Y = 440 // where the cat's paws are on the screen
+const HEAD_HEIGHT = { sit: 52, lie: 28 } // from the paws to the ears, in the drawing
 const FLY_MS = 450
-const HAPPY_MS = 1700
-const RUN_AWAY_MS = 1100
+const HAPPY_MS = 1800
+const RUN_AWAY_MS = 1450
 
 // Close-up of one cat. It runs on top of the paused CatsRoom, so the other cats
 // stay where they are: start it with launch(), and it resumes the room by itself.
@@ -77,9 +79,10 @@ export class CatchScene extends Phaser.Scene {
 			duration: FLY_MS,
 			ease: "Quad.easeOut",
 			onComplete: () => {
-				icon.setVisible(false)
-				if (this.cat.likes(item)) this.catchCat()
-				else this.runAway()
+				if (this.cat.likes(item)) {
+					icon.setVisible(false)
+					this.catchCat()
+				} else this.runAway(icon)
 			},
 		})
 	}
@@ -87,8 +90,7 @@ export class CatchScene extends Phaser.Scene {
 	private catchCat() {
 		this.cat.catch() // saves now, so closing the game here loses nothing
 		this.message.setText(`จับ ${this.cat.name} ได้แล้ว!`)
-		if (this.body instanceof CatSprite && this.cat.place.pose === "sit")
-			this.body.cheer()
+		if (this.body instanceof CatSprite) this.body.cheer(HAPPY_MS)
 		this.tweens.add({
 			targets: this.body,
 			y: FLOOR_Y - 18,
@@ -96,37 +98,36 @@ export class CatchScene extends Phaser.Scene {
 			yoyo: true,
 			repeat: 2,
 		})
-		for (const [i, x] of [-70, 0, 70].entries()) this.showHeart(CAT_X + x, i * 180)
+		showHappyEmote(this, CAT_X, this.headY, ZOOM)
 		this.time.delayedCall(HAPPY_MS, () => this.backToRoom())
 	}
 
-	private runAway() {
+	private runAway(icon: Phaser.GameObjects.Image) {
+		showAngryEmote(this, CAT_X, this.headY, ZOOM) // before hide(): that changes the place
 		this.cat.hide()
 		this.message.setText(`${this.cat.name} ไม่ชอบ!\nวิ่งไปซ่อนที่อื่นแล้ว`)
-		// Shakes its head, then fades away
+		// The cat knocks the item away
+		this.tweens.add({ targets: icon, x: CAT_X - 150, angle: 0, duration: 550 })
+		this.tweens.add({
+			targets: icon,
+			y: FLOOR_Y + 20,
+			alpha: 0,
+			duration: 550,
+			ease: "Back.easeIn",
+		})
+		// Shakes with anger, then runs off
 		this.tweens.chain({
 			targets: this.body,
 			tweens: [
-				{ x: CAT_X - 10, duration: 60, yoyo: true, repeat: 3 },
+				{ x: CAT_X - 9, duration: 50, yoyo: true, repeat: 9 },
 				{ x: CAT_X + 120, alpha: 0, duration: 350, ease: "Quad.easeIn" },
 			],
 		})
 		this.time.delayedCall(RUN_AWAY_MS, () => this.backToRoom())
 	}
 
-	private showHeart(x: number, delay: number) {
-		const heart = this.add
-			.text(x, FLOOR_Y - 170, "❤️", { fontSize: "32px", padding: { y: 8 } })
-			.setOrigin(0.5)
-			.setScale(0)
-		this.tweens.add({ targets: heart, scale: 1, delay, duration: 200 })
-		this.tweens.add({
-			targets: heart,
-			y: FLOOR_Y - 240,
-			alpha: 0,
-			delay: delay + 200,
-			duration: 1100,
-		})
+	private get headY() {
+		return FLOOR_Y - HEAD_HEIGHT[this.cat.place.pose] * ZOOM
 	}
 
 	private backToRoom() {

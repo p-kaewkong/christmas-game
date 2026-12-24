@@ -1,6 +1,7 @@
 import * as Phaser from "phaser"
 import { DRAIN_PER_SECOND, FILL_PER_PIXEL } from "../data/luckyRoom"
 import { CatSprite } from "./CatSprite"
+import { showHappyEmote } from "./emotes"
 import { ProgressRing } from "./ProgressRing"
 
 type LuckyState = "asleep" | "awake"
@@ -103,21 +104,9 @@ export class Lucky {
 			delay: 300,
 			duration: 700,
 			onComplete: () => {
-				this.sprite?.cheer()
-				this.showHeart()
+				this.sprite?.cheer(1500)
+				showHappyEmote(this.scene, FLOOR.x, FLOOR.y - 45, 2)
 			},
-		})
-	}
-
-	private showHeart() {
-		const heart = this.scene.add
-			.text(FLOOR.x, FLOOR.y - 50, "❤️", { fontSize: "28px", padding: { y: 6 } })
-			.setOrigin(0.5)
-		this.scene.tweens.add({
-			targets: heart,
-			y: FLOOR.y - 100,
-			alpha: 0,
-			duration: 1400,
 		})
 	}
 

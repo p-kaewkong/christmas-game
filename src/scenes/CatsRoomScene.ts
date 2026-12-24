@@ -5,6 +5,7 @@ import {
 	addNavbar,
 	enableRoomScroll,
 } from "../ui"
+import { ROOM_WIDTH, SCREEN_WIDTH } from "../constant"
 import { CAT_TOTAL, DECOYS, CAT_IDS_IN_ROOM } from "../data/catsRoom"
 import { progress } from "../state/progress"
 import { Cat } from "../objects/Cat"
@@ -26,6 +27,7 @@ export class CatsRoomScene extends Phaser.Scene {
 
 		addBackground(this, "catsRoom")
 		enableRoomScroll(this, () => !this.isBusy)
+		this.cameras.main.scrollX = (ROOM_WIDTH - SCREEN_WIDTH) / 2 // start in the middle
 
 		// Decoys are drawn in the picture, so they only need a tap area
 		for (const decoy of DECOYS) {

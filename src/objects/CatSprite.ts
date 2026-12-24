@@ -10,6 +10,7 @@ export class CatSprite extends Phaser.GameObjects.Sprite {
 	private readonly idleKey: string
 	private readonly sheet: CatSheet
 	private faceTimer?: Phaser.Time.TimerEvent
+	private isLying = false
 
 	private constructor(scene: Phaser.Scene, id: CatId, sheet: CatSheet) {
 		super(scene, 0, 0, id)
@@ -38,17 +39,18 @@ export class CatSprite extends Phaser.GameObjects.Sprite {
 		return new CatSprite(scene, id, sheet)
 	}
 
-	// Shows the happy face for a moment, then goes back to sitting
-	cheer() {
-		this.showFace(this.sheet.happy)
+	// Shows the happy face for a moment, then goes back to sitting or lying
+	cheer(ms = FACE_MS) {
+		this.showFace(this.isLying ? this.sheet.lieHappy : this.sheet.happy, ms)
 	}
 
 	// The same, with an open mouth
 	sing() {
-		this.showFace(this.sheet.sing)
+		this.showFace(this.sheet.sing, FACE_MS)
 	}
 
 	sit() {
+		this.isLying = false
 		this.faceTimer?.remove()
 		this.play(this.idleKey)
 	}
@@ -69,6 +71,7 @@ export class CatSprite extends Phaser.GameObjects.Sprite {
 	}
 
 	lieDown() {
+		this.isLying = this.canLie
 		this.hold(this.sheet.lie)
 	}
 
@@ -76,9 +79,12 @@ export class CatSprite extends Phaser.GameObjects.Sprite {
 		this.hold(this.sheet.waking)
 	}
 
-	private showFace(frame: number) {
+	private showFace(frame: number | undefined, ms: number) {
 		this.hold(frame)
-		this.faceTimer = this.scene.time.delayedCall(FACE_MS, () => this.sit())
+		this.faceTimer = this.scene.time.delayedCall(ms, () => {
+			if (this.isLying) this.lieDown()
+			else this.sit()
+		})
 	}
 
 	private hold(frame?: number) {
