@@ -164,6 +164,7 @@ export class ConcertRoomScene extends Phaser.Scene {
 				padding: { y: 6 },
 			})
 			.setOrigin(0.5)
+			.setDepth(1) // over the ears of the cat in front
 	}
 
 	private addButton(label: string, onTap: () => void) {

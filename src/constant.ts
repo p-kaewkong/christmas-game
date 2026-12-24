@@ -17,4 +17,4 @@ export type CatId = (typeof CAT_ID)[number]
 export const ROOM_KEY = ["CatsRoom", "LiloRoom", "LuckyRoom"] as const
 export type RoomKey = (typeof ROOM_KEY)[number]
 
-export const WARM_LIGHT = 0xf5dccb // lamp light on cats and props, so they belong in the room
+export const WARM_LIGHT = 0xfff1dc // lamp light on cats and props, so they belong in the room

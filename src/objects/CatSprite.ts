@@ -2,6 +2,7 @@ import * as Phaser from "phaser"
 import { type CatId, WARM_LIGHT } from "../constant"
 import { CAT_FRAME_SIZE, CAT_SHEETS, type CatSheet } from "../data/catSprites"
 
+const IN_THE_DARK = 0xb8ad9e
 const FACE_MS = 700
 
 // A drawn cat. x, y is the point on the floor where it sits.
@@ -48,12 +49,25 @@ export class CatSprite extends Phaser.GameObjects.Sprite {
 	}
 
 	sit() {
+		this.faceTimer?.remove()
 		this.play(this.idleKey)
 	}
 
-	// These two stay until sit() is called
+	get canLie() {
+		return this.sheet.lie !== undefined
+	}
+
+	setDark(isDark: boolean) {
+		this.setTint(isDark ? IN_THE_DARK : WARM_LIGHT)
+	}
+
+	// These stay until sit() is called
 	sleep() {
 		this.hold(this.sheet.sleep)
+	}
+
+	lieDown() {
+		this.hold(this.sheet.lie)
 	}
 
 	liftHead() {

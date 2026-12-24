@@ -5,6 +5,7 @@ export const BACKGROUNDS = {
 	hallwayUnlocked: "hallway-unlocked.png",
 	hallwayStage: "hallway-stage.png",
 	catsRoom: "cats-room.png",
+	catsRoomFront: "cats-room-front.png", // only the furniture that cats hide behind
 	liloRoom: "lilo-room.png",
 	luckyRoom: "lucky-room.png",
 	concert: "concert.png",
