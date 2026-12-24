@@ -2,9 +2,10 @@ import * as Phaser from "phaser"
 import { addBackground, addNavbar } from "../ui"
 import { CatSprite } from "../objects/CatSprite"
 import { MessageBox } from "../objects/MessageBox"
+import { fallAsleep } from "../objects/liloSleep"
 import { LiloShadow } from "../objects/LiloShadow"
 import { progress, saveScene } from "../state/progress"
-import { LILO_SCALE, LILO_SEAT, SHADOWS } from "../data/liloRoom"
+import { LILO_BED_SPOT, LILO_SCALE, SHADOWS } from "../data/liloRoom"
 
 export class LiloRoomScene extends Phaser.Scene {
 	private shadows: LiloShadow[] = []
@@ -22,11 +23,11 @@ export class LiloRoomScene extends Phaser.Scene {
 		this.message = new MessageBox(this, 66)
 
 		if (progress.liloRoomDone) {
-			const lilo =
-				CatSprite.create(this, "lilo") ??
-				this.add.rectangle(0, 0, 45, 55, 0x333333).setOrigin(0.5, 1)
-			lilo.setPosition(LILO_SEAT.x, LILO_SEAT.y).setScale(LILO_SCALE)
-			this.message.setText("Lilo ลงจากเตียงแล้ว")
+			const { x, y } = LILO_BED_SPOT
+			const lilo = CatSprite.create(this, "lilo")
+			if (lilo) fallAsleep(this, lilo.setPosition(x, y).setScale(LILO_SCALE))
+			else this.add.ellipse(x, y, 110, 60, 0x333333).setOrigin(0.5, 1)
+			this.message.setText("Lilo หลับอยู่ข้างๆ คุณ")
 			addNavbar(this, { title: "ห้องลีโล่" })
 			return
 		}
@@ -58,16 +59,15 @@ export class LiloRoomScene extends Phaser.Scene {
 	private onRevealed(shadow: LiloShadow) {
 		// TODO 10:
 		// real → message "เจอ Lilo แล้ว!", saveScene("LiloRoom"), hide every OTHER shadow
-		// fake → message "Lilo left you a gift 💩", this.cameras.main.shake(200, 0.02)
+		// fake → message "Lilo left you a gift 💩" (the shadow throws it)
 		if (shadow.isReal) {
-			this.message.setText("เจอ Lilo แล้ว!")
+			this.message.setText("เจอ Lilo แล้ว!\nมานอนข้างๆ คุณด้วยล่ะ")
 			saveScene("LiloRoom")
 			for (const other of this.shadows) {
 				if (!other.isReal) other.hide()
 			}
 		} else {
 			this.message.setText("Lilo left you a gift 💩")
-			this.cameras.main.shake(200, 0.02)
 		}
 	}
 }

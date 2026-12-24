@@ -1,14 +1,18 @@
 import * as Phaser from "phaser"
 import { CatSprite } from "./CatSprite"
+import { fallAsleep } from "./liloSleep"
 import { ProgressRing } from "./ProgressRing"
+import { throwPoop } from "./throwPoop"
 import {
 	DRAIN_PER_SECOND,
 	FILL_PER_TAP,
 	LILO_SCALE,
-	LILO_SEAT,
+	LILO_BED_SPOT,
 } from "../data/liloRoom"
 
 const RING_RADIUS = 60
+const BODY_RADIUS = 50
+const HAPPY_MS = 1200
 
 type ShadowState = "dark" | "lilo" | "poop"
 
@@ -29,10 +33,10 @@ export class LiloShadow {
 		this.scene = scene
 		this.isReal = isReal
 		this.body = scene.add
-			.ellipse(x, y, 90, 110, 0x555566, 0.6)
-			// The tap area is the ring itself: a circle around the middle of the 90 × 110 body
+			.ellipse(x, y, BODY_RADIUS * 2, BODY_RADIUS * 2, 0x555566, 0.6)
+			// The tap area is the ring itself: a circle around the middle of the body
 			.setInteractive(
-				new Phaser.Geom.Circle(45, 55, RING_RADIUS),
+				new Phaser.Geom.Circle(BODY_RADIUS, BODY_RADIUS, RING_RADIUS),
 				Phaser.Geom.Circle.Contains,
 			)
 		this.ring = new ProgressRing(scene, x, y, RING_RADIUS)
@@ -59,35 +63,39 @@ export class LiloShadow {
 		this.state = this.isReal ? "lilo" : "poop"
 		this.ring.finish()
 		this.body.disableInteractive()
-		// TODO 6: "poop" → body.setFillStyle(0x6b4226, 1) and body.setSize(40, 30)
-		//         "lilo" → the real cat shows up and jumps off the bed
+		// "poop" → it flies at the player
+		//         "lilo" → the real cat shows up and comes to lie next to you
 		if (this.state === "poop") {
-			this.body.setFillStyle(0x6b4226, 1)
-			this.body.setSize(40, 30)
+			this.body.setVisible(false)
+			throwPoop(this.scene, this.body.x, this.body.y)
 		} else if (this.state === "lilo") {
-			this.jumpOffBed()
+			this.jumpNextToYou()
 		}
 	}
 
-	private jumpOffBed() {
+	private jumpNextToYou() {
 		const lilo = CatSprite.create(this.scene, "lilo")
 		if (!lilo) {
 			// No picture: the shadow itself moves
 			this.body.setFillStyle(0x333333, 1)
-			this.scene.tweens.add({ targets: this.body, x: 300, y: 520, duration: 600 })
+			this.scene.tweens.add({ targets: this.body, ...LILO_BED_SPOT, duration: 600 })
 			return
 		}
 		this.body.setVisible(false)
 		lilo.setPosition(this.body.x, this.body.y + 55).setScale(LILO_SCALE)
-		this.scene.tweens.add({ targets: lilo, x: LILO_SEAT.x, delay: 400, duration: 600 })
+		this.scene.tweens.add({ targets: lilo, x: LILO_BED_SPOT.x, delay: 400, duration: 600 })
 		// Up first, then down: a jump, not a slide
 		this.scene.tweens.chain({
 			targets: lilo,
 			tweens: [
 				{ y: "-=50", delay: 400, duration: 220, ease: "Quad.easeOut" },
-				{ y: LILO_SEAT.y, duration: 380, ease: "Quad.easeIn" },
+				{ y: LILO_BED_SPOT.y, duration: 380, ease: "Quad.easeIn" },
 			],
-			onComplete: () => lilo.cheer(),
+			onComplete: () => {
+				lilo.lieDown()
+				lilo.cheer(HAPPY_MS)
+				this.scene.time.delayedCall(HAPPY_MS, () => fallAsleep(this.scene, lilo))
+			},
 		})
 	}
 
