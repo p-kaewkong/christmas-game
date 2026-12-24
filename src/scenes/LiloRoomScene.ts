@@ -1,4 +1,5 @@
 import * as Phaser from "phaser"
+import { playMusic } from "../objects/backgroundMusic"
 import { addBackground, addNavbar } from "../ui"
 import { CatSprite } from "../objects/CatSprite"
 import { MessageBox } from "../objects/MessageBox"
@@ -16,6 +17,7 @@ export class LiloRoomScene extends Phaser.Scene {
 	}
 
 	create() {
+		playMusic()
 		this.shadows = [] // create() runs on EVERY entry, so start clean
 		const real_lilo_index = Math.floor(Math.random() * SHADOWS.length)
 

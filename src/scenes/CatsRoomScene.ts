@@ -1,4 +1,5 @@
 import * as Phaser from "phaser"
+import { playMusic } from "../objects/backgroundMusic"
 import {
 	addBackground,
 	addNavbar,
@@ -24,6 +25,7 @@ export class CatsRoomScene extends Phaser.Scene {
 	}
 
 	create() {
+		playMusic()
 		this.isBusy = false
 
 		addBackground(this, "catsRoom")

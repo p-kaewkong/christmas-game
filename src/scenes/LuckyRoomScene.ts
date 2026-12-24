@@ -1,4 +1,5 @@
 import * as Phaser from "phaser"
+import { playMusic } from "../objects/backgroundMusic"
 import { MessageBox } from "../objects/MessageBox"
 import {
 	type Cover,
@@ -41,6 +42,7 @@ export class LuckyRoomScene extends Phaser.Scene {
 	}
 
 	create() {
+		playMusic()
 		this.phase = progress.hasTicket ? "done" : "search"
 		addBackground(this, "luckyRoom")
 		this.roomLocked = false

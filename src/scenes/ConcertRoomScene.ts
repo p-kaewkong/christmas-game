@@ -1,4 +1,5 @@
 import * as Phaser from "phaser"
+import { stopMusic } from "../objects/backgroundMusic"
 import { MessageBox } from "../objects/MessageBox"
 import type { CatId } from "../constant"
 import {
@@ -46,6 +47,7 @@ export class ConcertRoomScene extends Phaser.Scene {
 	}
 
 	create() {
+		stopMusic() // the concert has its own song
 		this.phase = "ready"
 		this.input.addPointer(1) // two thumbs
 

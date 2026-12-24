@@ -1,4 +1,5 @@
 import * as Phaser from "phaser"
+import { playMusic } from "../objects/backgroundMusic"
 import { isConcertRoomUnlocked, isLuckyRoomUnlocked } from "../state/progress"
 import { MessageBox } from "../objects/MessageBox"
 import { addBackground } from "../ui"
@@ -45,6 +46,7 @@ export class HallwayScene extends Phaser.Scene {
 	}
 
 	create(data: { fromOutside?: boolean }) {
+		playMusic()
 		if (data.fromOutside) this.cameras.main.fadeIn(400, 30, 12, 8)
 		addBackground(this, this.pickBackground())
 		const message = new MessageBox(this, 390)
