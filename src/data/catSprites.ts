@@ -73,6 +73,14 @@ export const CAT_SHEETS: Partial<Record<CatId, CatSheet>> = {
 		footX: 32,
 		footY: 62,
 	},
+	lilo: {
+		file: "lilo.png",
+		idle: SIT_AND_BLINK,
+		happy: 2,
+		sing: 2,
+		footX: 32,
+		footY: 62,
+	},
 	lucky: {
 		file: "lucky.png",
 		idle: SIT_AND_BLINK,

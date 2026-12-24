@@ -1,6 +1,12 @@
 import * as Phaser from "phaser"
+import { CatSprite } from "./CatSprite"
 import { ProgressRing } from "./ProgressRing"
-import { DRAIN_PER_SECOND, FILL_PER_TAP } from "../data/liloRoom"
+import {
+	DRAIN_PER_SECOND,
+	FILL_PER_TAP,
+	LILO_SCALE,
+	LILO_SEAT,
+} from "../data/liloRoom"
 
 const RING_RADIUS = 60
 
@@ -54,20 +60,35 @@ export class LiloShadow {
 		this.ring.finish()
 		this.body.disableInteractive()
 		// TODO 6: "poop" → body.setFillStyle(0x6b4226, 1) and body.setSize(40, 30)
-		//         "lilo" → body.setFillStyle(0x333333, 1), then a tween moves it off the bed:
-		//         this.scene.tweens.add({ targets: this.body, x: 300, y: 520, duration: 600 })
+		//         "lilo" → the real cat shows up and jumps off the bed
 		if (this.state === "poop") {
 			this.body.setFillStyle(0x6b4226, 1)
 			this.body.setSize(40, 30)
 		} else if (this.state === "lilo") {
-			this.body.setFillStyle(0x333333, 1)
-			this.scene.tweens.add({
-				targets: this.body,
-				x: 300,
-				y: 520,
-				duration: 600,
-			})
+			this.jumpOffBed()
 		}
+	}
+
+	private jumpOffBed() {
+		const lilo = CatSprite.create(this.scene, "lilo")
+		if (!lilo) {
+			// No picture: the shadow itself moves
+			this.body.setFillStyle(0x333333, 1)
+			this.scene.tweens.add({ targets: this.body, x: 300, y: 520, duration: 600 })
+			return
+		}
+		this.body.setVisible(false)
+		lilo.setPosition(this.body.x, this.body.y + 55).setScale(LILO_SCALE)
+		this.scene.tweens.add({ targets: lilo, x: LILO_SEAT.x, delay: 400, duration: 600 })
+		// Up first, then down: a jump, not a slide
+		this.scene.tweens.chain({
+			targets: lilo,
+			tweens: [
+				{ y: "-=50", delay: 400, duration: 220, ease: "Quad.easeOut" },
+				{ y: LILO_SEAT.y, duration: 380, ease: "Quad.easeIn" },
+			],
+			onComplete: () => lilo.cheer(),
+		})
 	}
 
 	hide() {

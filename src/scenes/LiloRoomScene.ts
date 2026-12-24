@@ -1,8 +1,9 @@
 import * as Phaser from "phaser"
 import { addBackButton, addBackground, addMessage } from "../ui"
+import { CatSprite } from "../objects/CatSprite"
 import { LiloShadow } from "../objects/LiloShadow"
 import { progress, saveScene } from "../state/progress"
-import { SHADOWS } from "../data/liloRoom"
+import { LILO_SCALE, LILO_SEAT, SHADOWS } from "../data/liloRoom"
 
 export class LiloRoomScene extends Phaser.Scene {
 	private shadows: LiloShadow[] = []
@@ -21,9 +22,10 @@ export class LiloRoomScene extends Phaser.Scene {
 		this.message = addMessage(this, width / 2, 100)
 
 		if (progress.liloRoomDone) {
-			// TODO 8: draw Lilo beside the bed (a dark grey rectangle at x 300, y 520)
-			//         and a short message, then the back button, then return
-			this.add.rectangle(300, 520, 90, 110, 0x333333)
+			const lilo =
+				CatSprite.create(this, "lilo") ??
+				this.add.rectangle(0, 0, 45, 55, 0x333333).setOrigin(0.5, 1)
+			lilo.setPosition(LILO_SEAT.x, LILO_SEAT.y).setScale(LILO_SCALE)
 			this.message.setText("Lilo ลงจากเตียงแล้ว")
 			addBackButton(this)
 			return
