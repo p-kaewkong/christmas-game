@@ -1,11 +1,10 @@
 import * as Phaser from "phaser"
 import {
-	addBackButton,
 	addBackground,
 	addMessage,
+	addNavbar,
 	enableRoomScroll,
 } from "../ui"
-import { SCREEN_WIDTH } from "../constant"
 import { CAT_TOTAL, DECOYS, CAT_IDS_IN_ROOM } from "../data/catsRoom"
 import { progress } from "../state/progress"
 import { Cat } from "../objects/Cat"
@@ -47,20 +46,14 @@ export class CatsRoomScene extends Phaser.Scene {
 		const front = addBackground(this, "catsRoomFront")
 		for (const cat of cats) cat.setFront(front)
 
-		this.counter = this.add
-			.text(SCREEN_WIDTH - 20, 20, "", { fontSize: "20px", color: "#fff" })
-			.setOrigin(1, 0)
-			.setScrollFactor(0) // Fixed position on the screen
+		this.message = addMessage(this, 180, 92)
+
+		this.counter = addNavbar(this, { title: "ห้องแมว" }).status
 		this.updateCounter()
-
-		this.message = addMessage(this, 180, 70)
-
-		// Add Back Button
-		addBackButton(this)
 	}
 
 	private updateCounter() {
-		this.counter.setText(`Found: ${progress.caughtCats.size}/${CAT_TOTAL}`)
+		this.counter.setText(`เจอ ${progress.caughtCats.size}/${CAT_TOTAL}`)
 	}
 
 	private onCatTapped(cat: Cat) {

@@ -1,5 +1,5 @@
 import * as Phaser from "phaser"
-import { addBackButton, addBackground, addMessage } from "../ui"
+import { addBackground, addMessage, addNavbar } from "../ui"
 import { CatSprite } from "../objects/CatSprite"
 import { LiloShadow } from "../objects/LiloShadow"
 import { progress, saveScene } from "../state/progress"
@@ -27,7 +27,7 @@ export class LiloRoomScene extends Phaser.Scene {
 				this.add.rectangle(0, 0, 45, 55, 0x333333).setOrigin(0.5, 1)
 			lilo.setPosition(LILO_SEAT.x, LILO_SEAT.y).setScale(LILO_SCALE)
 			this.message.setText("Lilo ลงจากเตียงแล้ว")
-			addBackButton(this)
+			addNavbar(this, { title: "ห้องลีโล่" })
 			return
 		}
 
@@ -47,7 +47,7 @@ export class LiloRoomScene extends Phaser.Scene {
 			this.shadows.push(shadow)
 		})
 
-		addBackButton(this)
+		addNavbar(this, { title: "ห้องลีโล่" })
 	}
 
 	update(_time: number, delta: number) {

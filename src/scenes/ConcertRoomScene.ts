@@ -10,7 +10,7 @@ import {
 import { CatSynth } from "../objects/CatSynth"
 import { CatSprite } from "../objects/CatSprite"
 import { type Judgement, RhythmGame } from "../objects/RhythmGame"
-import { addBackButton, addBackground, addMessage } from "../ui"
+import { addBackground, addMessage, addNavbar, addWideButton } from "../ui"
 
 const CAT_RADIUS = 38
 const CUSHION_OFFSET = 48 // from the middle of a cat down to its cushion
@@ -48,15 +48,12 @@ export class ConcertRoomScene extends Phaser.Scene {
 		this.rings = this.add.graphics()
 
 		this.message = addMessage(this, 180, 170)
-		this.scoreText = this.add
-			.text(350, 16, "", { fontSize: "18px", color: "#fff" })
-			.setOrigin(1, 0)
-		addBackButton(this)
+		this.scoreText = addNavbar(this, { title: "คอนเสิร์ต" }).status
 
 		this.message.setText(
 			"คอนเสิร์ตแมว 8 ตัว 🎄\n\nแตะแมวตอนวงหดมาชนตัว\nเปิดเสียงด้วยนะ",
 		)
-		this.addButton("เริ่มเลย!", () => this.startSong())
+		addWideButton(this, 180, 275, "เริ่มเลย!", () => this.startSong())
 
 		// Leaving the room must also stop the music
 		this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.stopSound())
@@ -99,7 +96,7 @@ export class ConcertRoomScene extends Phaser.Scene {
 		this.message.setText(
 			`🎄 Merry Christmas 🎄\nHope You Enjoy this Game\n\nคะแนน ${this.rhythm.score}\nPerfect ${perfect}  Good ${good}  Miss ${miss}`,
 		)
-		this.addButton("เล่นอีกครั้ง", () => this.startSong())
+		addWideButton(this, 180, 275, "เล่นอีกครั้ง", () => this.startSong())
 	}
 
 	private onCatTapped(id: CatId) {
@@ -165,22 +162,6 @@ export class ConcertRoomScene extends Phaser.Scene {
 			})
 			.setOrigin(0.5)
 			.setDepth(1) // over the ears of the cat in front
-	}
-
-	private addButton(label: string, onTap: () => void) {
-		const button = this.add
-			.text(180, 275, label, {
-				fontSize: "18px",
-				color: "#333",
-				backgroundColor: "#ffd98a",
-				padding: { x: 18, y: 12 },
-			})
-			.setOrigin(0.5)
-			.setInteractive({ useHandCursor: true })
-		button.on("pointerup", () => {
-			button.destroy()
-			onTap()
-		})
 	}
 
 	private findCat(id: CatId): ConcertCat {

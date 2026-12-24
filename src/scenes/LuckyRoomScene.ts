@@ -3,9 +3,9 @@ import { SHAKE_RADIUS, SHELF_ITEMS } from "../data/luckyRoom"
 import { BED, Lucky } from "../objects/Lucky"
 import { progress, saveScene } from "../state/progress"
 import {
-	addBackButton,
 	addBackground,
 	addMessage,
+	addNavbar,
 	addProp,
 	enableRoomScroll,
 } from "../ui"
@@ -36,12 +36,12 @@ export class LuckyRoomScene extends Phaser.Scene {
 		this.roomLocked = false
 		enableRoomScroll(this, () => !this.roomLocked)
 		this.cameras.main.scrollX = LUCKY_VIEW
-		this.message = addMessage(this, 180, 70)
+		this.message = addMessage(this, 180, 98)
 		this.lucky = new Lucky(this, progress.hasTicket, () => {
 			this.lucky.rollOver()
 			this.message.setText("ลักกี้: Zzz... ไม่ลุกหรอก")
 		})
-		addBackButton(this)
+		addNavbar(this, { title: "ห้องลักกี้" })
 
 		if (this.phase === "done") {
 			this.showTicket()

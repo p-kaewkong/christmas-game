@@ -4,7 +4,7 @@ import type { Item } from "../data/catsRoom"
 import type { Cat } from "../objects/Cat"
 import { CatSprite } from "../objects/CatSprite"
 import { ItemPicker } from "../objects/ItemPicker"
-import { addBackButton, addBackground, addMessage } from "../ui"
+import { addBackground, addMessage, addNavbar } from "../ui"
 
 const ZOOM = 3
 const CAT_X = SCREEN_WIDTH / 2
@@ -30,14 +30,19 @@ export class CatchScene extends Phaser.Scene {
 		this.cameras.main.fadeIn(250, 255, 255, 255)
 		this.drawCloseUp()
 
-		this.message = addMessage(this, CAT_X, 100)
+		this.message = addMessage(this, CAT_X, 108)
 		this.message.setFontSize(20)
 		this.message.setText(`${this.cat.name} โผล่มาแล้ว!\nอยากได้อะไรนะ?`)
 
 		this.picker = new ItemPicker(this, (item, icon) => this.give(item, icon))
-		addBackButton(this, "← ปล่อยไปก่อน", () => {
-			this.cat.hide()
-			this.backToRoom()
+		// The cross lets the cat go: it hides somewhere else
+		addNavbar(this, {
+			title: "จับแมว",
+			icon: "navClose",
+			onBack: () => {
+				this.cat.hide()
+				this.backToRoom()
+			},
 		})
 	}
 
