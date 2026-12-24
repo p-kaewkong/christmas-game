@@ -14,32 +14,32 @@ export const CAT_INFO: Record<CatsRoomCatId, CatInfo> = {
 		name: "พี่ใหญ่",
 		favorite: "treat",
 		spots: [
-			{ x: 60, y: 520 },
-			{ x: 700, y: 300 },
+			{ x: 60, y: 540 },
+			{ x: 535, y: 322 }, // บนแคร่ไม้
 		],
 	},
 	nongLek: {
 		name: "น้องเล็ก",
 		favorite: "comb",
 		spots: [
-			{ x: 140, y: 540 }, // ติดพี่ใหญ่ เพราะเป็นคู่กัน
-			{ x: 780, y: 320 },
+			{ x: 140, y: 550 }, // ติดพี่ใหญ่ เพราะเป็นคู่กัน
+			{ x: 593, y: 338 },
 		],
 	},
 	kraPuk: {
 		name: "กระปุก",
 		favorite: "eyeWipe",
 		spots: [
-			{ x: 380, y: 520 },
-			{ x: 1000, y: 560 },
+			{ x: 347, y: 495 },
+			{ x: 1010, y: 530 },
 		],
 	},
 	kraPaeng: {
 		name: "กระแป๋ง",
 		favorite: "toy",
 		spots: [
-			{ x: 900, y: 180 }, // บนยอดคอนโดแมว
-			{ x: 960, y: 260 }, // ชั้นกลางคอนโดแมว
+			{ x: 968, y: 176 }, // บนยอดคอนโดแมว
+			{ x: 995, y: 268 }, // ชั้นกลางคอนโดแมว
 		],
 	},
 	kraPao: {
@@ -47,15 +47,15 @@ export const CAT_INFO: Record<CatsRoomCatId, CatInfo> = {
 		favorite: "comb",
 		spots: [
 			{ x: 250, y: 420 },
-			{ x: 560, y: 510 },
+			{ x: 530, y: 535 }, // กลางพรม
 		],
 	},
 	kraPong: {
 		name: "กระป๋อง",
 		favorite: "treat",
 		spots: [
-			{ x: 480, y: 330 },
-			{ x: 1000, y: 400 },
+			{ x: 480, y: 335 }, // บนแคร่ไม้
+			{ x: 960, y: 360 }, // ชั้นล่างคอนโดแมว
 		],
 	},
 }
@@ -68,9 +68,10 @@ export type DecoyInfo = {
 	spots: { x: number; y: number }[]
 }
 
+// A cat photo on the wall and the cat face on the food bag
 export const DECOYS = [
-	{ x: 234, y: 100, line: "นี่ไม่ใช่แมวที่ฉันกำลังมองหา" },
-	{ x: 830, y: 430, line: "นี่ก็ไม่ใช่แมวที่ฉันกำลังมองหา" },
+	{ x: 328, y: 107, w: 44, h: 48, line: "นี่ไม่ใช่แมวที่ฉันกำลังมองหา" },
+	{ x: 835, y: 372, w: 56, h: 84, line: "นี่ก็ไม่ใช่แมวที่ฉันกำลังมองหา" },
 ]
 
 export const ITEMS: { id: Item; label: string }[] = [

@@ -1,6 +1,11 @@
 import * as Phaser from "phaser"
-import { addBackButton, addMessage } from "../ui"
-import { PANEL_COLORS, ROOM_WIDTH, SCREEN_WIDTH } from "../constant"
+import {
+	addBackButton,
+	addBackground,
+	addMessage,
+	enableRoomScroll,
+} from "../ui"
+import { SCREEN_WIDTH } from "../constant"
 import { CAT_TOTAL, DECOYS, CAT_IDS_IN_ROOM, type Item } from "../data/catsRoom"
 import { progress } from "../state/progress"
 import { Cat } from "../objects/Cat"
@@ -19,28 +24,8 @@ export class CatsRoomScene extends Phaser.Scene {
 	create() {
 		this.activeCat = undefined
 
-		// Screens
-		const { width, height } = this.scale
-
-		PANEL_COLORS.forEach((color, idx) => {
-			this.add.rectangle(
-				idx * width + width / 2,
-				height / 2,
-				width,
-				height,
-				color,
-			)
-		})
-
-		// Camera Movement
-		const camera = this.cameras.main
-		camera.setBounds(0, 0, ROOM_WIDTH, height)
-
-		this.input.on("pointermove", (pointer: Phaser.Input.Pointer) => {
-			if (!pointer.isDown) return
-			// Scroll the camera based on the pointer movement
-			camera.scrollX -= pointer.x - pointer.prevPosition.x
-		})
+		addBackground(this, "catsRoom")
+		enableRoomScroll(this)
 
 		this.counter = this.add
 			.text(SCREEN_WIDTH - 20, 20, "", { fontSize: "20px", color: "#fff" })
@@ -55,12 +40,12 @@ export class CatsRoomScene extends Phaser.Scene {
 			new Cat(this, id, (cat) => this.onCatTapped(cat))
 		}
 
-		// Decoy
+		// Decoys are drawn in the picture, so they only need a tap area
 		for (const decoy of DECOYS) {
-			const rect = this.add
-				.rectangle(decoy.x, decoy.y, 30, 30, 0xbb00aa)
+			const zone = this.add
+				.zone(decoy.x, decoy.y, decoy.w, decoy.h)
 				.setInteractive()
-			rect.on("pointerup", (pointer: Phaser.Input.Pointer) => {
+			zone.on("pointerup", (pointer: Phaser.Input.Pointer) => {
 				if (pointer.getDistance() > 10) return
 				this.message.setText(decoy.line)
 			})

@@ -4,8 +4,8 @@ import { ProgressRing } from "./ProgressRing"
 
 type LuckyState = "asleep" | "awake"
 
-const BED = { x: 180, y: 250 } // on top of the gift box
-const FLOOR = { x: 85, y: 325 } // beside it
+export const BED = { x: 650, y: 505 } // on top of the gift boxes
+const FLOOR = { x: 530, y: 585 } // beside it
 
 export class Lucky {
 	private scene: Phaser.Scene
@@ -19,10 +19,15 @@ export class Lucky {
 		this.shape = scene.add
 			.ellipse(BED.x, BED.y, 110, 60, 0xa0a0a8)
 			.setInteractive()
-		this.shape.on("pointerup", () => {
+		this.shape.on("pointerup", (pointer: Phaser.Input.Pointer) => {
+			if (pointer.getDistance() > 10) return // that was a scroll
 			if (this.state === "asleep") onTap()
 		})
-		this.zzz = scene.add.text(225, 195, "Zzz", { fontSize: "18px" })
+		this.zzz = scene.add.text(BED.x + 45, BED.y - 55, "Zzz", {
+			fontSize: "18px",
+			stroke: "#000",
+			strokeThickness: 3,
+		})
 		this.ring = new ProgressRing(scene, BED.x, BED.y, 70)
 		this.ring.setVisible(false)
 

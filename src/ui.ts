@@ -1,4 +1,23 @@
 import * as Phaser from "phaser"
+import { ROOM_WIDTH, SCREEN_HEIGHT } from "./constant"
+import type { BackgroundKey } from "./data/backgrounds"
+
+export function addBackground(scene: Phaser.Scene, key: BackgroundKey) {
+	if (!scene.textures.exists(key)) return
+	return scene.add.image(0, 0, key).setOrigin(0)
+}
+
+export function enableRoomScroll(
+	scene: Phaser.Scene,
+	canScroll: () => boolean = () => true,
+) {
+	const camera = scene.cameras.main
+	camera.setBounds(0, 0, ROOM_WIDTH, SCREEN_HEIGHT)
+	scene.input.on("pointermove", (pointer: Phaser.Input.Pointer) => {
+		if (!pointer.isDown || !canScroll()) return
+		camera.scrollX -= pointer.x - pointer.prevPosition.x
+	})
+}
 
 export function addBackButton(scene: Phaser.Scene) {
 	scene.add
@@ -15,7 +34,6 @@ export function addBackButton(scene: Phaser.Scene) {
 		})
 }
 
-// Centred message. The padding leaves room for Thai tone marks, which are cut off without it.
 export function addMessage(scene: Phaser.Scene, x: number, y: number) {
 	return scene.add
 		.text(x, y, "", {
