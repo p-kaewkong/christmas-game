@@ -56,13 +56,15 @@ export class ConcertRoomScene extends Phaser.Scene {
 
 		this.message = new MessageBox(this, 92)
 		this.judgementText = this.add
-			.text(180, 180, "", { ...GAME_TEXT, fontSize: "34px", strokeThickness: 6 })
+			.text(180, 180, "", {
+				...GAME_TEXT,
+				fontSize: "34px",
+				strokeThickness: 6,
+			})
 			.setOrigin(0.5)
 		this.scoreText = addNavbar(this, { title: "คอนเสิร์ต" }).status
 
-		this.message.setText(
-			"คอนเสิร์ตแมว 8 ตัว 🎄\nแตะแมวตอนวงหดมาชนตัว\nเปิดเสียงด้วยนะ",
-		)
+		this.message.setText("Christmas Concert 🎄\nเปิดเสียงด้วยนะ")
 		addWideButton(this, 180, 275, "เริ่มเลย!", () => this.startSong())
 
 		// Leaving the room must also stop the music
@@ -75,7 +77,8 @@ export class ConcertRoomScene extends Phaser.Scene {
 		const time = this.synth.time
 		this.message.setText(time < 0 ? "เตรียมตัว..." : "")
 
-		for (const note of this.rhythm.takeMissed(time)) this.showJudgement("miss", note.cat)
+		for (const note of this.rhythm.takeMissed(time))
+			this.showJudgement("miss", note.cat)
 		while (this.autoNotes[0] && this.autoNotes[0].time <= time) {
 			this.sing(this.autoNotes[0].cat)
 			this.autoNotes.shift()

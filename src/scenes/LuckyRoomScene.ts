@@ -1,7 +1,16 @@
 import * as Phaser from "phaser"
 import { MessageBox } from "../objects/MessageBox"
-import { SHAKE_RADIUS, SHELF_ITEMS } from "../data/luckyRoom"
+import {
+	type Cover,
+	ROOM_COVERS,
+	SHAKE_RADIUS,
+	SHELF_COVERS,
+	TREAT_TOTAL,
+	TREATS_IN_ROOM,
+	TREATS_ON_SHELF,
+} from "../data/luckyRoom"
 import { BED, Lucky } from "../objects/Lucky"
+import { collectTreat, knockAway, mergeTreats } from "../objects/treats"
 import { progress, saveScene } from "../state/progress"
 import {
 	addBackground,
@@ -12,19 +21,20 @@ import {
 import { SCREEN_WIDTH } from "../constant"
 
 const LUCKY_VIEW = BED.x - SCREEN_WIDTH / 2 // camera position with Lucky in the middle
-const TREAT_START = { x: BED.x - 90, y: 300 } // in view, but too far away to smell
-
 const ITEM_SCALE = 0.75 // fits a shelf box
 const TICKET_SCALE = 1.5
 
-// search the shelves → shake the treat near Lucky → take the ticket
-type Phase = "search" | "shake" | "done"
+// find the treats → they become one big treat → shake it near Lucky → take the ticket
+type Phase = "search" | "merge" | "shake" | "done"
 
 export class LuckyRoomScene extends Phaser.Scene {
 	private phase: Phase = "search"
 	private message!: MessageBox
 	private lucky!: Lucky
-	private roomLocked = false // true while the finger is shaking the treat
+	private counter!: Phaser.GameObjects.Text
+	private treatCovers: Cover[] = [] // the covers with a treat under them
+	private found = 0
+	private roomLocked = false // true from the last treat until Lucky is up
 
 	constructor() {
 		super("LuckyRoom")
@@ -34,6 +44,7 @@ export class LuckyRoomScene extends Phaser.Scene {
 		this.phase = progress.hasTicket ? "done" : "search"
 		addBackground(this, "luckyRoom")
 		this.roomLocked = false
+		this.found = 0
 		enableRoomScroll(this, () => !this.roomLocked)
 		this.cameras.main.scrollX = LUCKY_VIEW
 		this.message = new MessageBox(this, 66)
@@ -41,63 +52,81 @@ export class LuckyRoomScene extends Phaser.Scene {
 			this.lucky.rollOver()
 			this.message.setText("ลักกี้: Zzz... ไม่ลุกหรอก")
 		})
-		addNavbar(this, { title: "ห้องลักกี้" })
+		this.counter = addNavbar(this, { title: "ห้องลักกี้" }).status
 
 		if (this.phase === "done") {
 			this.showTicket()
 			return
 		}
-		this.message.setText("ลักกี้หลับทับกล่องของขวัญ\nปัดจอไปหาของโปรดบนชั้นดูสิ")
-		this.addShelfItems()
+		this.message.setText("ลักกี้หลับทับกล่องของขวัญ\nหาขนมแมวเลีย 3 ชิ้นมาล่อสิ")
+		this.showCount(0)
+		this.addCovers()
 	}
 
 	update(_time: number, delta: number) {
 		if (this.phase === "shake") this.lucky.update(delta / 1000)
 	}
 
-	private addShelfItems() {
-		for (const item of SHELF_ITEMS) {
-			const shape = addProp(
-				this,
-				item.x,
-				item.y,
-				item.prop,
-				ITEM_SCALE,
-			).setInteractive()
-			shape.on("pointerup", (pointer: Phaser.Input.Pointer) => {
+	private addCovers() {
+		const shuffle = Phaser.Utils.Array.Shuffle<Cover>
+		this.treatCovers = [
+			...shuffle([...SHELF_COVERS]).slice(0, TREATS_ON_SHELF),
+			...shuffle([...ROOM_COVERS]).slice(0, TREATS_IN_ROOM),
+		]
+		for (const cover of [...SHELF_COVERS, ...ROOM_COVERS]) {
+			const image = addProp(this, cover.x, cover.y, cover.prop, ITEM_SCALE)
+			image.setInteractive().on("pointerup", (pointer: Phaser.Input.Pointer) => {
 				if (pointer.getDistance() > 10) return
 				if (this.phase !== "search") return
-				if (item.isTreat) {
-					shape.destroy()
-					this.startShaking(item.x, item.y)
-				} else {
-					this.message.setText(item.line)
-				}
+				knockAway(this, image)
+				if (this.treatCovers.includes(cover)) this.findTreat(cover)
+				else this.message.setText(cover.line)
 			})
 		}
 	}
 
-	private startShaking(x: number, y: number) {
-		this.phase = "shake"
-		this.roomLocked = true
-		this.message.setText("เจอขนมแมวเลียแล้ว!\nลากไปเขย่าใกล้ๆ ลักกี้")
-		this.lucky.showRing()
+	private findTreat({ x, y }: Cover) {
+		this.found++
+		const found = this.found
+		const left = TREAT_TOTAL - found
+		if (left === 0) {
+			this.phase = "merge"
+			this.roomLocked = true
+		}
+		this.message.setText(
+			left > 0
+				? `เจอขนมแมวเลียแล้ว!\nเหลืออีก ${left} ชิ้น`
+				: `ครบ ${TREAT_TOTAL} ชิ้นแล้ว!`,
+		)
+		collectTreat(this, x, y, () => {
+			this.showCount(found)
+			if (left === 0) this.goBackWithTreats()
+		})
+	}
 
-		const treat = addProp(this, x, y, "treatOpen").setDepth(2)
-		// Walk back to Lucky with the treat; it can be dragged once we are there
+	private showCount(count: number) {
+		this.counter.setText(`ขนม ${count}/${TREAT_TOTAL}`)
+	}
+
+	// Walk back to Lucky; there the treats become one big treat
+	private goBackWithTreats() {
 		this.tweens.add({
 			targets: this.cameras.main,
 			scrollX: LUCKY_VIEW,
 			duration: 900,
 			ease: "Sine.easeInOut",
+			onComplete: () => {
+				this.counter.setText("")
+				mergeTreats(this, TREAT_TOTAL, (treat) => this.startShaking(treat))
+			},
 		})
-		this.tweens.add({
-			targets: treat,
-			...TREAT_START,
-			duration: 900,
-			ease: "Sine.easeInOut",
-			onComplete: () => treat.setInteractive({ draggable: true }),
-		})
+	}
+
+	private startShaking(treat: Phaser.GameObjects.Image) {
+		this.phase = "shake"
+		this.message.setText("ได้ขนมแมวเลียชิ้นยักษ์!\nลากไปเขย่าใกล้ๆ ลักกี้")
+		this.lucky.showRing()
+		treat.setInteractive({ draggable: true })
 		treat.on(
 			"drag",
 			(_pointer: Phaser.Input.Pointer, dragX: number, dragY: number) => {

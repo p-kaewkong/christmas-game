@@ -62,7 +62,7 @@ function blowSteam(
 	})
 }
 
-function showFlash(scene: Phaser.Scene, x: number, y: number, scale: number) {
+export function showFlash(scene: Phaser.Scene, x: number, y: number, scale: number) {
 	const ring = scene.add.circle(x, y, 10 * scale).setStrokeStyle(2 * scale, 0xffe9a8)
 	scene.tweens.add({
 		targets: ring,
@@ -75,7 +75,7 @@ function showFlash(scene: Phaser.Scene, x: number, y: number, scale: number) {
 }
 
 // Flies out in a circle, slows down, then falls a little while it fades
-function showBurst(scene: Phaser.Scene, x: number, y: number, scale: number) {
+export function showBurst(scene: Phaser.Scene, x: number, y: number, scale: number) {
 	for (let i = 0; i < BURST_PIECES; i++) {
 		const isHeart = i % 3 === 0
 		const angle = (i / BURST_PIECES) * Math.PI * 2 + 0.2

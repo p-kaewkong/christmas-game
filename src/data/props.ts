@@ -1,6 +1,6 @@
 // Small things to tap or drag, in public/assets/props. Each picture is 64×64,
 // except wideButton (200×68), itemCard (84×112), itemTray (360×140)
-// and the small emote pictures (heart to puff).
+// and the small ones: emotes and poop (heart to poopDrop).
 export const PROPS = {
 	navBack: "nav-back.png",
 	navClose: "nav-close.png",
@@ -26,5 +26,8 @@ export const PROPS = {
 	teddy: "teddy.png",
 	stocking: "stocking.png",
 	book: "book.png",
+	yarn: "yarn.png",
+	giftBox: "gift-box.png",
+	cushion: "cushion.png",
 } as const
 export type PropKey = keyof typeof PROPS
