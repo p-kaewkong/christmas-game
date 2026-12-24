@@ -19,7 +19,7 @@ export const HIDING_SPOTS: HidingSpot[] = [
 	{ id: "tree", pose: "sit", hidden: { x: 316, y: 387 }, found: { x: 308, y: 388 } },
 	{ id: "cardboardBox", pose: "sit", hidden: { x: 100, y: 458 }, found: { x: 100, y: 440 } },
 	{ id: "yarnBasket", pose: "sit", hidden: { x: 268, y: 520 }, found: { x: 268, y: 500 } },
-	{ id: "foodBag", pose: "sit", hidden: { x: 835, y: 372 }, found: { x: 835, y: 346 } },
+	{ id: "foodBag", pose: "sit", hidden: { x: 830, y: 372 }, found: { x: 830, y: 346 } },
 	{ id: "towerBed", pose: "sit", hidden: { x: 968, y: 226 }, found: { x: 968, y: 206 } },
 	{ id: "towerCave", pose: "sit", hidden: { x: 999, y: 474 }, found: { x: 999, y: 474 }, inFront: true },
 	{ id: "underBench", pose: "lie", hidden: { x: 612, y: 428 }, found: { x: 612, y: 428 } },
