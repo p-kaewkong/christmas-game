@@ -56,6 +56,7 @@ export class HallwayScene extends Phaser.Scene {
 			.text(180, 200, "", {
 				fontSize: "24px",
 				color: "#fff",
+				padding: { y: 8 },
 			})
 			.setOrigin(0.5)
 
@@ -63,7 +64,7 @@ export class HallwayScene extends Phaser.Scene {
 			if (door.scene === "ConcertRoom" && !isConcertSceneUnlocked) return
 			this.add.rectangle(door.x, door.y, door.w, door.h, 0x00ff00, 0.5)
 			this.add
-				.text(door.x, door.y, door.label, { fontSize: "16px", color: "#fff" })
+				.text(door.x, door.y, door.label, { fontSize: "16px", color: "#fff", padding: { y: 6 } })
 				.setOrigin(0.5)
 
 			// Add hit zone

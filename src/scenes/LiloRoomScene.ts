@@ -1,5 +1,5 @@
 import * as Phaser from "phaser"
-import { addBackButton } from "../ui"
+import { addBackButton, addMessage } from "../ui"
 import { LiloShadow } from "../objects/LiloShadow"
 import { progress, saveScene } from "../state/progress"
 import { SHADOWS } from "../data/liloRoom"
@@ -19,9 +19,7 @@ export class LiloRoomScene extends Phaser.Scene {
 
 		this.add.rectangle(width / 2, height / 2, width, height, 0x111122) // dark room
 		this.add.rectangle(width / 2, 420, 260, 160, 0x2a3a5a) // bed
-		this.message = this.add
-			.text(width / 2, 100, "", { fontSize: "16px", color: "#fff" })
-			.setOrigin(0.5)
+		this.message = addMessage(this, width / 2, 100)
 
 		if (progress.liloRoomDone) {
 			// TODO 8: draw Lilo beside the bed (a dark grey rectangle at x 300, y 520)

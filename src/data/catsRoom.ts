@@ -30,7 +30,7 @@ export const CAT_INFO: Record<CatsRoomCatId, CatInfo> = {
 		name: "กระปุก",
 		favorite: "eyeWipe",
 		spots: [
-			{ x: 380, y: 610 },
+			{ x: 380, y: 520 },
 			{ x: 1000, y: 560 },
 		],
 	},
@@ -47,7 +47,7 @@ export const CAT_INFO: Record<CatsRoomCatId, CatInfo> = {
 		favorite: "comb",
 		spots: [
 			{ x: 250, y: 420 },
-			{ x: 560, y: 600 },
+			{ x: 560, y: 510 },
 		],
 	},
 	kraPong: {

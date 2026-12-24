@@ -1,8 +1,8 @@
 import * as Phaser from "phaser"
-import { addBackButton } from "../ui"
+import { addBackButton, addMessage } from "../ui"
 import { PANEL_COLORS, ROOM_WIDTH, SCREEN_WIDTH } from "../constant"
 import { CAT_TOTAL, DECOYS, CAT_IDS_IN_ROOM, type Item } from "../data/catsRoom"
-import { isCatsRoomDone, progress, saveScene } from "../state/progress"
+import { progress } from "../state/progress"
 import { Cat } from "../objects/Cat"
 import { ItemPicker } from "../objects/ItemPicker"
 export class CatsRoomScene extends Phaser.Scene {
@@ -48,13 +48,7 @@ export class CatsRoomScene extends Phaser.Scene {
 			.setScrollFactor(0) // Fixed position on the screen
 		this.updateCounter()
 
-		this.message = this.add
-			.text(180, 100, "", {
-				fontSize: "16px",
-				color: "#fff",
-			})
-			.setOrigin(0.5)
-			.setScrollFactor(0)
+		this.message = addMessage(this, 180, 70)
 
 		// Cat
 		for (const id of CAT_IDS_IN_ROOM) {
@@ -80,7 +74,6 @@ export class CatsRoomScene extends Phaser.Scene {
 
 	private updateCounter() {
 		this.counter.setText(`Found: ${progress.caughtCats.size}/${CAT_TOTAL}`)
-		if (isCatsRoomDone()) saveScene("CatsRoom")
 	}
 
 	private onCatTapped(cat: Cat) {

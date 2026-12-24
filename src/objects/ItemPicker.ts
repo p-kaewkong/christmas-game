@@ -14,7 +14,7 @@ export class ItemPicker {
 					fontSize: "14px",
 					color: "#000",
 					backgroundColor: "#ffd98a",
-					padding: { x: 6, y: 10 },
+					padding: { x: 6, y: 14 },
 				})
 				.setOrigin(0.5)
 				.setScrollFactor(0)
