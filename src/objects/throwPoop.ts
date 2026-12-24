@@ -1,6 +1,7 @@
 import * as Phaser from "phaser"
 import { SCREEN_WIDTH } from "../constant"
 import { addProp } from "../ui"
+import { playSplat } from "./catSounds"
 
 const HIT = { x: SCREEN_WIDTH / 2, y: 310 } // where it lands on the glass
 const SPLAT_SCALE = 3.5
@@ -27,6 +28,7 @@ export function throwPoop(scene: Phaser.Scene, x: number, y: number) {
 }
 
 function splat(scene: Phaser.Scene) {
+	playSplat(scene)
 	scene.cameras.main.shake(250, 0.03)
 	for (let i = 0; i < DROPS; i++) flyDrop(scene, (i / DROPS) * Math.PI * 2)
 

@@ -19,6 +19,10 @@ export function playHiss(scene: Phaser.Scene) {
 	play(scene, "hiss", { volume: 0.5 })
 }
 
+export function playSplat(scene: Phaser.Scene) {
+	play(scene, "splat", { volume: 0.7 })
+}
+
 // Goes on until the player leaves the room
 export function startPurring(scene: Phaser.Scene) {
 	if (!scene.cache.audio.exists("purr")) return

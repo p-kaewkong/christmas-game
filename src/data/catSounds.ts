@@ -1,13 +1,14 @@
 import type { CatId } from "../constant"
 import { CONCERT_CATS } from "./concert"
 
-// Real cats, see public/assets/sounds/CREDITS.md
+// Real recordings, see public/assets/sounds/CREDITS.md
 export const CAT_SOUNDS = {
 	meowLow: "meow-low.wav", // tuned to C4, low do
 	meowHigh: "meow-high.wav", // tuned to C5, high do
 	mrrow: "mrrow.wav",
 	hiss: "hiss.wav",
 	purr: "purr.wav", // a loop
+	splat: "splat.wav", // Lilo's gift hits the screen
 } as const
 export type CatSoundKey = keyof typeof CAT_SOUNDS
 
