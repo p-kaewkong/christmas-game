@@ -3,6 +3,7 @@ import { SCREEN_HEIGHT, SCREEN_WIDTH } from "../constant"
 import type { Item } from "../data/catsRoom"
 import type { Cat } from "../objects/Cat"
 import { CatSprite } from "../objects/CatSprite"
+import { playHiss, playMeow, playMrrow } from "../objects/catSounds"
 import { showAngryEmote, showHappyEmote } from "../objects/emotes"
 import { MessageBox } from "../objects/MessageBox"
 import { ItemPicker } from "../objects/ItemPicker"
@@ -35,6 +36,7 @@ export class CatchScene extends Phaser.Scene {
 
 		this.message = new MessageBox(this, 66)
 		this.message.setText(`${this.cat.name} โผล่มาแล้ว!\nอยากได้อะไรนะ?`)
+		playMrrow(this)
 
 		this.picker = new ItemPicker(this, (item, icon) => this.give(item, icon))
 		// The cross lets the cat go: it hides somewhere else
@@ -98,11 +100,13 @@ export class CatchScene extends Phaser.Scene {
 			yoyo: true,
 			repeat: 2,
 		})
+		playMeow(this, this.cat.id)
 		showHappyEmote(this, CAT_X, this.headY, ZOOM)
 		this.time.delayedCall(HAPPY_MS, () => this.backToRoom())
 	}
 
 	private runAway(icon: Phaser.GameObjects.Image) {
+		playHiss(this)
 		showAngryEmote(this, CAT_X, this.headY, ZOOM) // before hide(): that changes the place
 		this.cat.hide()
 		this.message.setText(`${this.cat.name} ไม่ชอบ!\nวิ่งไปซ่อนที่อื่นแล้ว`)

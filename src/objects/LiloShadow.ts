@@ -1,5 +1,6 @@
 import * as Phaser from "phaser"
 import { CatSprite } from "./CatSprite"
+import { playMeow } from "./catSounds"
 import { fallAsleep } from "./liloSleep"
 import { ProgressRing } from "./ProgressRing"
 import { throwPoop } from "./throwPoop"
@@ -74,6 +75,7 @@ export class LiloShadow {
 	}
 
 	private jumpNextToYou() {
+		playMeow(this.scene, "lilo")
 		const lilo = CatSprite.create(this.scene, "lilo")
 		if (!lilo) {
 			// No picture: the shadow itself moves

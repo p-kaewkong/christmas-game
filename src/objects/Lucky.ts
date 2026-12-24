@@ -2,6 +2,7 @@ import * as Phaser from "phaser"
 import { DRAIN_PER_SECOND, FILL_PER_PIXEL } from "../data/luckyRoom"
 import { GAME_TEXT } from "../ui"
 import { CatSprite } from "./CatSprite"
+import { playMeow, playMrrow } from "./catSounds"
 import { showHappyEmote } from "./emotes"
 import { ProgressRing } from "./ProgressRing"
 
@@ -58,6 +59,7 @@ export class Lucky {
 
 	rollOver() {
 		if (this.rolling?.isPlaying()) return
+		playMrrow(this.scene)
 		this.rolling = this.scene.tweens.add({
 			targets: this.shape,
 			angle: 8,
@@ -104,6 +106,7 @@ export class Lucky {
 			delay: 300,
 			duration: 700,
 			onComplete: () => {
+				playMeow(this.scene, "lucky")
 				this.sprite?.cheer(1500)
 				showHappyEmote(this.scene, FLOOR.x, FLOOR.y - 45, 2)
 			},

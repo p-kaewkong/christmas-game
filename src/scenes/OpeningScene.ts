@@ -1,5 +1,6 @@
 import * as Phaser from "phaser"
 import { BACKGROUNDS } from "../data/backgrounds"
+import { CAT_SOUNDS } from "../data/catSounds"
 import { CAT_FRAME_SIZE, CAT_SHEETS } from "../data/catSprites"
 import {
 	CLOCK_Y,
@@ -11,6 +12,7 @@ import {
 import { PROPS } from "../data/props"
 import { Snow } from "../objects/Snow"
 import { resetProgress } from "../state/progress"
+import { isSoundOn } from "../state/sound"
 import { addBackground, GAME_TEXT } from "../ui"
 
 const FLASH_MS = 400 // the letters blink after the tap
@@ -23,7 +25,7 @@ export class OpeningScene extends Phaser.Scene {
 		super("Opening")
 	}
 
-	// Always the first scene, so it loads the pictures of every room
+	// Always the first scene, so it loads the pictures and sounds of every room
 	preload() {
 		const loading = this.add
 			.text(180, 320, "Loading...", { ...GAME_TEXT, fontSize: "18px" })
@@ -42,6 +44,9 @@ export class OpeningScene extends Phaser.Scene {
 		this.load.setPath("assets/props")
 		for (const [key, file] of Object.entries(PROPS)) this.load.image(key, file)
 
+		this.load.setPath("assets/sounds")
+		for (const [key, file] of Object.entries(CAT_SOUNDS)) this.load.audio(key, file)
+
 		this.load.setPath("assets/cats")
 		for (const [id, sheet] of Object.entries(CAT_SHEETS))
 			this.load.spritesheet(id, sheet.file, {
@@ -51,6 +56,7 @@ export class OpeningScene extends Phaser.Scene {
 	}
 
 	create() {
+		this.sound.mute = !isSoundOn()
 		// Debug shortcut: ?scene=CatsRoom → jump straight there
 		const params = new URLSearchParams(location.search)
 		if (params.has("reset")) resetProgress() // Debug: ?reset → new game

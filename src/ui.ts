@@ -137,6 +137,7 @@ export function addSoundButton(scene: Phaser.Scene, x: number, y: number) {
 	makePressable(button, [button], () => {
 		setSoundOn(!isSoundOn())
 		button.setTexture(picture())
+		scene.sound.mute = !isSoundOn()
 		updateMusic()
 	})
 }

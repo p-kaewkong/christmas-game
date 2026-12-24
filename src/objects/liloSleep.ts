@@ -1,10 +1,12 @@
 import type * as Phaser from "phaser"
 import { GAME_TEXT } from "../ui"
 import type { CatSprite } from "./CatSprite"
+import { startPurring } from "./catSounds"
 
-// Closes the eyes, breathes slowly and lets a "Zzz" float up
+// Closes the eyes, purrs, breathes slowly and lets a "Zzz" float up
 export function fallAsleep(scene: Phaser.Scene, lilo: CatSprite) {
 	lilo.sleep()
+	startPurring(scene)
 	scene.tweens.add({
 		targets: lilo,
 		scaleY: lilo.scaleY * 1.04,

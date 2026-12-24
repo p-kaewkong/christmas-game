@@ -2,6 +2,7 @@ import * as Phaser from "phaser"
 import { stopMusic } from "../objects/backgroundMusic"
 import { MessageBox } from "../objects/MessageBox"
 import type { CatId } from "../constant"
+import { voiceOf } from "../data/catSounds"
 import {
 	BEATMAP,
 	CONCERT_CATS,
@@ -127,7 +128,9 @@ export class ConcertRoomScene extends Phaser.Scene {
 	}
 
 	private sing(id: CatId) {
-		this.synth?.meow(this.findCat(id).semitone)
+		const { key, rate } = voiceOf(id)
+		const recording = this.cache.audio.get(key) as AudioBuffer | undefined
+		if (recording) this.synth?.meow(recording, rate)
 		const shape = this.catShapes.get(id)
 		if (!shape) return
 		const size = shape instanceof CatSprite ? SPRITE_SCALE : 1
