@@ -8,7 +8,7 @@ import {
 } from "../data/backgroundSong"
 import { isSoundOn } from "../state/sound"
 
-const VOLUME = 0.55 // quiet: under the meows and the taps
+const VOLUME = 1 // the song itself is soft, so it stays under the meows and the taps
 const FADE_SECONDS = 0.5
 const SAMPLE_RATE = 22050 // enough for soft sounds, and half the memory
 const TAIL_SECONDS = 3 // the last notes ring on over the start of the loop
@@ -97,7 +97,7 @@ export async function renderSong() {
 	let beat = 0
 	for (const note of melody.flat()) {
 		const [name, beats] = note.split(":")
-		bell(studio, NOTE_SEMITONES[name] + 12, beat * BEAT, Number(beats) * BEAT)
+		lead(studio, NOTE_SEMITONES[name] + 12, beat * BEAT, Number(beats) * BEAT)
 		beat += Number(beats)
 	}
 	for (const [bar, chords] of splitBars(MUSIC_CHORDS).entries()) {
@@ -105,6 +105,11 @@ export async function renderSong() {
 		for (const [i, chord] of chords.entries())
 			accompany(studio, CHORD_SEMITONES[chord], bar * BEATS_PER_BAR + i * beats, beats)
 	}
+
+	const jingle = makeJingle(studio)
+	for (let half = 0; half < melody.length * BEATS_PER_BAR * 2; half++)
+		// Loud on beats 2 and 4, soft on the half beats
+		shake(studio, jingle, (half * BEAT) / 2, [0.05, 0.03, 0.11, 0.03][half % 4])
 
 	const recording = await studio.startRendering()
 	const samples = recording.getChannelData(0)
@@ -115,31 +120,69 @@ export async function renderSong() {
 	return loop
 }
 
-// Low note, a soft chord that swells, and a broken chord on the half beats
+// "Oom-pah": a low note, then a short chord. The low note changes between the first
+// and the last note of the chord, so it walks.
 function accompany(
 	studio: OfflineAudioContext,
 	chord: number[],
 	beat: number,
 	beats: number,
 ) {
-	const at = beat * BEAT
-	const seconds = beats * BEAT
-	tone(studio, "sine", chord[0] - 12, at, 0.02, seconds, 0.2)
-	for (const semitone of chord)
-		tone(studio, "triangle", semitone, at, seconds * 0.4, seconds + 0.5, 0.025)
-	for (let i = 1; i < beats * 2; i += 2)
-		tone(studio, "sine", chord[((i + 1) / 2) % 3] + 12, at + (i * BEAT) / 2, 0.01, 0.7, 0.05)
+	for (let i = 0; i < beats; i += 2) {
+		const at = (beat + i) * BEAT
+		const bass = bassNote(chord[i === 0 ? 0 : 2])
+		tone(studio, "triangle", bass, at, 0.008, 0.4, 0.3) // the part a phone can play
+		tone(studio, "sine", bass - 12, at, 0.012, 0.55, 0.34) // deep, for headphones
+		for (const semitone of chord)
+			tone(studio, "triangle", semitone, at + BEAT, 0.006, 0.16, 0.07)
+	}
 }
 
-// Music box: a clear note with a short, high "ting" on top
-function bell(
+// Moves a note down until it is lower than all the chords
+function bassNote(semitone: number) {
+	return semitone > 7 ? semitone - 24 : semitone - 12
+}
+
+// Bright bells with a plucked note under them, short enough for a fast song
+function lead(
 	studio: OfflineAudioContext,
 	semitone: number,
 	at: number,
 	seconds: number,
 ) {
-	tone(studio, "sine", semitone, at, 0.008, seconds + 1.2, 0.26)
-	tone(studio, "sine", semitone + 24, at, 0.004, 0.25, 0.035)
+	tone(studio, "triangle", semitone, at, 0.006, Math.min(seconds, 0.6) + 0.12, 0.14)
+	tone(studio, "sine", semitone + 12, at, 0.004, 0.45, 0.07)
+	tone(studio, "sine", semitone + 24, at, 0.003, 0.15, 0.025)
+}
+
+// One shake of sleigh bells: hiss and a few very high notes that die away quickly
+function makeJingle(studio: OfflineAudioContext) {
+	const buffer = studio.createBuffer(1, SAMPLE_RATE * 0.16, SAMPLE_RATE)
+	const samples = buffer.getChannelData(0)
+	for (let i = 0; i < samples.length; i++) {
+		const t = i / SAMPLE_RATE
+		let sample = (Math.random() * 2 - 1) * 0.5
+		for (const hz of [5230, 6410, 7870, 9150]) sample += Math.sin(2 * Math.PI * hz * t) * 0.25
+		samples[i] = sample * Math.exp(-t * 32) * Math.min(1, t * 400)
+	}
+	return buffer
+}
+
+function shake(
+	studio: OfflineAudioContext,
+	jingle: AudioBuffer,
+	at: number,
+	loudness: number,
+) {
+	const source = studio.createBufferSource()
+	const highPass = studio.createBiquadFilter()
+	const gain = studio.createGain()
+	source.buffer = jingle
+	highPass.type = "highpass"
+	highPass.frequency.value = 4000
+	gain.gain.value = loudness
+	source.connect(highPass).connect(gain).connect(studio.destination)
+	source.start(at)
 }
 
 function tone(
