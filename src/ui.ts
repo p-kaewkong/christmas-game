@@ -47,16 +47,42 @@ export function goToScene(scene: Phaser.Scene, key: string) {
 	fadeOut(scene, () => scene.scene.start(key))
 }
 
+const GLIDE_MS = 180 // bigger = the room slides further after the finger lifts
+const MAX_GLIDE_SPEED = 1.2 // pixels per millisecond
+
 export function enableRoomScroll(
 	scene: Phaser.Scene,
 	canScroll: () => boolean = () => true,
 ) {
 	const camera = scene.cameras.main
 	camera.setBounds(0, 0, ROOM_WIDTH, SCREEN_HEIGHT)
+	let dragged = 0 // since the last frame
+	let speed = 0
 	scene.input.on("pointermove", (pointer: Phaser.Input.Pointer) => {
 		if (!pointer.isDown || !canScroll()) return
-		camera.scrollX -= pointer.x - pointer.prevPosition.x
+		const distance = pointer.prevPosition.x - pointer.x
+		camera.scrollX += distance
+		dragged += distance
 	})
+
+	const glide = (_time: number, delta: number) => {
+		if (!canScroll()) speed = 0
+		else if (scene.input.activePointer.isDown) {
+			// Half old, half new: one jumpy frame does not matter, and holding the
+			// finger still brings the speed down to nothing
+			speed = (speed + dragged / delta) / 2
+			speed = Phaser.Math.Clamp(speed, -MAX_GLIDE_SPEED, MAX_GLIDE_SPEED)
+		} else if (Math.abs(speed) > 0.01) {
+			camera.scrollX += speed * delta
+			speed *= Math.exp(-delta / GLIDE_MS)
+		} else speed = 0
+		dragged = 0
+	}
+	// scene.events lives on after the room closes, so take the listener off again
+	scene.events.on(Phaser.Scenes.Events.UPDATE, glide)
+	scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
+		scene.events.off(Phaser.Scenes.Events.UPDATE, glide),
+	)
 }
 
 const NAV_Y = 32
