@@ -1,6 +1,6 @@
 import * as Phaser from "phaser"
 import { type CatId, WARM_LIGHT } from "../constant"
-import { CAT_FRAME_SIZE, CAT_SHEETS, type CatSheet } from "../data/catSprites"
+import { CAT_FRAME_SIZE, CAT_SHEETS, type CatSheet, IDLE_FPS } from "../data/catSprites"
 
 const SHADOW_ALPHA = 0.5
 const FACE_MS = 700
@@ -25,7 +25,7 @@ export class CatSprite extends Phaser.GameObjects.Sprite {
 			scene.anims.create({
 				key: this.idleKey,
 				frames: scene.anims.generateFrameNumbers(id, { frames: sheet.idle }),
-				frameRate: 4,
+				frameRate: IDLE_FPS,
 				repeat: -1,
 			})
 		}
@@ -53,6 +53,7 @@ export class CatSprite extends Phaser.GameObjects.Sprite {
 		this.isLying = false
 		this.faceTimer?.remove()
 		this.play(this.idleKey)
+		this.anims.setProgress(Math.random()) // so the cats do not move all together
 	}
 
 	get canLie() {
