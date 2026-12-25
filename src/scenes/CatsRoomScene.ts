@@ -1,6 +1,6 @@
 import * as Phaser from "phaser"
 import { playMusic } from "../objects/backgroundMusic"
-import { addBackground, addNavbar, enableRoomScroll } from "../ui"
+import { addBackground, addNavbar, enableRoomScroll, fadeIn } from "../ui"
 import { ROOM_WIDTH, SCREEN_WIDTH } from "../constant"
 import { CAT_TOTAL, DECOYS, CAT_IDS_IN_ROOM } from "../data/catsRoom"
 import { progress } from "../state/progress"
@@ -22,6 +22,7 @@ export class CatsRoomScene extends Phaser.Scene {
 
 	create() {
 		playMusic()
+		fadeIn(this)
 		this.isBusy = false
 
 		addBackground(this, "catsRoom")
@@ -72,6 +73,7 @@ export class CatsRoomScene extends Phaser.Scene {
 	}
 
 	private onCatchEnded(cat: Cat) {
+		fadeIn(this)
 		this.isBusy = false
 		this.updateCounter()
 		this.message.setText(

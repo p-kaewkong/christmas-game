@@ -1,6 +1,6 @@
 import * as Phaser from "phaser"
 import { playMusic } from "../objects/backgroundMusic"
-import { addBackground, addNavbar } from "../ui"
+import { addBackground, addNavbar, FADE_IN_MS, fadeIn } from "../ui"
 import { CatSprite } from "../objects/CatSprite"
 import { MessageBox } from "../objects/MessageBox"
 import { fallAsleep } from "../objects/liloSleep"
@@ -18,6 +18,7 @@ export class LiloRoomScene extends Phaser.Scene {
 
 	create() {
 		playMusic()
+		fadeIn(this)
 		this.shadows = [] // create() runs on EVERY entry, so start clean
 		const real_lilo_index = Math.floor(Math.random() * SHADOWS.length)
 
@@ -34,7 +35,8 @@ export class LiloRoomScene extends Phaser.Scene {
 			return
 		}
 
-		this.cameras.main.shake(300, 0.01) // Lilo jumps on you!
+		// Lilo jumps on you, as soon as you can see the room
+		this.time.delayedCall(FADE_IN_MS, () => this.cameras.main.shake(300, 0.01))
 		this.message.setText("มีอะไรอยู่บนตัวคุณ")
 
 		SHADOWS.forEach((spot, idx) => {

@@ -18,6 +18,8 @@ import {
 	addNavbar,
 	addProp,
 	enableRoomScroll,
+	fadeIn,
+	goToScene,
 } from "../ui"
 import { SCREEN_WIDTH } from "../constant"
 
@@ -43,6 +45,7 @@ export class LuckyRoomScene extends Phaser.Scene {
 
 	create() {
 		playMusic()
+		fadeIn(this)
 		this.phase = progress.hasTicket ? "done" : "search"
 		addBackground(this, "luckyRoom")
 		this.roomLocked = false
@@ -168,7 +171,7 @@ export class LuckyRoomScene extends Phaser.Scene {
 			"ticket",
 			TICKET_SCALE,
 		).setInteractive({ useHandCursor: true })
-		ticket.on("pointerup", () => this.scene.start("Hallway"))
+		ticket.on("pointerup", () => goToScene(this, "Hallway"))
 		this.tweens.add({ targets: ticket, y: BED.y - 60, duration: 600 })
 	}
 }

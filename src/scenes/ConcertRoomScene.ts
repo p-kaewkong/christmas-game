@@ -13,7 +13,7 @@ import {
 import { CatSynth } from "../objects/CatSynth"
 import { CatSprite } from "../objects/CatSprite"
 import { type Judgement, RhythmGame } from "../objects/RhythmGame"
-import { addBackground, addNavbar, GAME_TEXT, addWideButton } from "../ui"
+import { addBackground, addNavbar, GAME_TEXT, addWideButton, fadeIn } from "../ui"
 
 const CAT_RADIUS = 38
 const CUSHION_OFFSET = 48 // from the middle of a cat down to its cushion
@@ -49,6 +49,7 @@ export class ConcertRoomScene extends Phaser.Scene {
 
 	create() {
 		stopMusic() // the concert has its own song
+		fadeIn(this)
 		this.phase = "ready"
 		this.input.addPointer(1) // two thumbs
 

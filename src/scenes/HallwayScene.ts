@@ -3,7 +3,7 @@ import { playMusic } from "../objects/backgroundMusic"
 import { isConcertRoomUnlocked, isLuckyRoomUnlocked } from "../state/progress"
 import { SCREEN_WIDTH } from "../constant"
 import { MessageBox } from "../objects/MessageBox"
-import { addBackground, addSoundButton } from "../ui"
+import { addBackground, addSoundButton, fadeIn, goToScene } from "../ui"
 
 // Tap areas, placed over the doors and the stage in the picture
 const DOORS = [
@@ -48,7 +48,7 @@ export class HallwayScene extends Phaser.Scene {
 
 	create(data: { fromOutside?: boolean }) {
 		playMusic()
-		if (data.fromOutside) this.cameras.main.fadeIn(400, 30, 12, 8)
+		fadeIn(this, data.fromOutside ? 400 : undefined)
 		addBackground(this, this.pickBackground())
 		const message = new MessageBox(this, 390)
 		addSoundButton(this, SCREEN_WIDTH - 32, 32)
@@ -59,7 +59,7 @@ export class HallwayScene extends Phaser.Scene {
 				.zone(door.x, door.y, door.w, door.h)
 				.setInteractive({ useHandCursor: true })
 				.on("pointerup", () => {
-					if (door.isUnlocked()) this.scene.start(door.scene)
+					if (door.isUnlocked()) goToScene(this, door.scene)
 					else message.setText("ยังเข้าไม่ได้", 2500)
 				})
 		}

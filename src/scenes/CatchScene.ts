@@ -7,7 +7,7 @@ import { playHiss, playMeow, playMrrow } from "../objects/catSounds"
 import { showAngryEmote, showHappyEmote } from "../objects/emotes"
 import { MessageBox } from "../objects/MessageBox"
 import { ItemPicker } from "../objects/ItemPicker"
-import { addBackground, addNavbar } from "../ui"
+import { addBackground, addNavbar, fadeOut } from "../ui"
 
 const ZOOM = 3
 const CAT_X = SCREEN_WIDTH / 2
@@ -148,7 +148,9 @@ export class CatchScene extends Phaser.Scene {
 	}
 
 	private backToRoom() {
-		this.scene.resume("CatsRoom")
-		this.scene.stop()
+		fadeOut(this, () => {
+			this.scene.resume("CatsRoom")
+			this.scene.stop()
+		})
 	}
 }

@@ -25,6 +25,28 @@ export function addProp(
 	return scene.add.image(x, y, key).setScale(scale).setTint(WARM_LIGHT)
 }
 
+const FADE_OUT_MS = 180
+export const FADE_IN_MS = 250
+
+// Call it in create(): the room comes out of the dark
+export function fadeIn(scene: Phaser.Scene, duration = FADE_IN_MS) {
+	scene.cameras.main.fadeIn(duration, 30, 12, 8)
+}
+
+// Goes dark, then does the next thing. Taps do nothing while it goes dark, and a
+// second call is ignored. Phaser switches the input on again when a scene starts.
+export function fadeOut(scene: Phaser.Scene, onDark: () => void) {
+	if (!scene.input.enabled) return
+	scene.input.enabled = false
+	scene.cameras.main
+		.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, onDark)
+		.fadeOut(FADE_OUT_MS, 30, 12, 8)
+}
+
+export function goToScene(scene: Phaser.Scene, key: string) {
+	fadeOut(scene, () => scene.scene.start(key))
+}
+
 export function enableRoomScroll(
 	scene: Phaser.Scene,
 	canScroll: () => boolean = () => true,
@@ -106,9 +128,7 @@ export function addNavbar(
 	{
 		title,
 		icon = "navBack",
-		onBack = () => {
-			scene.scene.start("Hallway")
-		},
+		onBack = () => goToScene(scene, "Hallway"),
 	}: NavbarOptions,
 ) {
 	// Dark at the top, fading out: the text stays readable on any picture
