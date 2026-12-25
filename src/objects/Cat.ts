@@ -79,6 +79,16 @@ export class Cat {
 			duration: COME_OUT_MS,
 			ease: "Back.easeOut",
 		})
+		// Pops up: low and wide, then tall, then normal
+		if (this.spot.pose === "sit")
+			this.scene.tweens.chain({
+				targets: this.shape,
+				tweens: [
+					{ scaleX: 1.15, scaleY: 0.8, duration: 70 },
+					{ scaleX: 0.92, scaleY: 1.12, duration: 110 },
+					{ scaleX: 1, scaleY: 1, duration: 120, ease: "Quad.easeOut" },
+				],
+			})
 	}
 
 	catch() {
@@ -105,8 +115,11 @@ export class Cat {
 		this.scene.tweens.killTweensOf(this.shape)
 		this.shape.setPosition(x, y)
 		if (this.front) this.scene.children.moveBelow(this.shape, this.front)
-		if (spot.pose === "lie") this.sprite?.lieDown()
-		else this.sprite?.sit()
+		this.shape.setScale(1)
+		if (spot.pose === "lie") {
+			this.sprite?.lieDown()
+			this.sprite?.breathe()
+		} else this.sprite?.sit()
 		this.sprite?.setShadow(isHidden)
 		this.tapArea.setPosition(x, y - (spot.pose === "lie" ? 18 : 34))
 		return spot

@@ -33,8 +33,9 @@ export function showAngryEmote(
 	for (const side of [-1, 1])
 		for (const delay of [0, 260, 520])
 			blowSteam(scene, x + side * 15 * scale, y + 4 * scale, side, scale, delay)
-	// The mark is drawn smaller than the heart, in the same bubble
-	showBubble(scene, x + 22 * scale, y - 8 * scale, scale, "anger", 500, scale - 1)
+	// The mark is drawn smaller than the heart, in the same bubble.
+	// Gone before the cat runs, so that it does not cover the cat.
+	showBubble(scene, x + 22 * scale, y - 8 * scale, scale, "anger", 250, scale - 1)
 }
 
 function blowSteam(

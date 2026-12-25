@@ -7,14 +7,7 @@ import { startPurring } from "./catSounds"
 export function fallAsleep(scene: Phaser.Scene, lilo: CatSprite) {
 	lilo.sleep()
 	startPurring(scene)
-	scene.tweens.add({
-		targets: lilo,
-		scaleY: lilo.scaleY * 1.04,
-		duration: 1400,
-		ease: "Sine.easeInOut",
-		yoyo: true,
-		repeat: -1,
-	})
+	lilo.breathe()
 	const zzz = scene.add
 		.text(lilo.x + 28, lilo.y - 70, "Zzz", { ...GAME_TEXT, fontSize: "18px" })
 		.setOrigin(0.5)

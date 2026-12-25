@@ -12,6 +12,8 @@ export const BED = { x: 650, y: 505 } // on top of the gift boxes
 const FLOOR = { x: 530, y: 585 } // beside it
 const FOOT_OFFSET = 30 // from the middle of his body down to what he lies on
 const SPRITE_SCALE = 1.5
+const LOOK_UP_MS = 350
+const LANDING_X = 590 // where he lands when he jumps off the boxes
 
 export class Lucky {
 	private scene: Phaser.Scene
@@ -99,18 +101,38 @@ export class Lucky {
 		this.rolling?.stop()
 		this.shape.setAngle(0).setScale(this.sprite ? SPRITE_SCALE : 1)
 		this.sprite?.liftHead()
+		// Looks up, jumps off the boxes, then walks to his place on the floor
+		const floorY = this.footY(FLOOR.y)
+		this.scene.time.delayedCall(LOOK_UP_MS, () => this.sprite?.leap("left"))
 		this.scene.tweens.add({
 			targets: this.shape,
-			x: FLOOR.x,
-			y: this.footY(FLOOR.y),
-			delay: 300,
-			duration: 700,
+			x: LANDING_X,
+			delay: LOOK_UP_MS,
+			duration: 420,
+		})
+		this.scene.tweens.chain({
+			targets: this.shape,
+			tweens: [
+				{ y: "-=22", delay: LOOK_UP_MS, duration: 150, ease: "Quad.easeOut" },
+				{ y: floorY, duration: 270, ease: "Quad.easeIn" },
+				{ scaleY: this.shape.scaleY * 0.85, duration: 70, yoyo: true },
+			],
 			onComplete: () => {
-				playMeow(this.scene, "lucky")
-				this.sprite?.cheer(1500)
-				showHappyEmote(this.scene, FLOOR.x, FLOOR.y - 45, 2)
+				this.sprite?.walk("left")
+				this.scene.tweens.add({
+					targets: this.shape,
+					x: FLOOR.x,
+					duration: 550,
+					onComplete: () => this.sayThanks(),
+				})
 			},
 		})
+	}
+
+	private sayThanks() {
+		playMeow(this.scene, "lucky")
+		this.sprite?.cheer(1500)
+		showHappyEmote(this.scene, FLOOR.x, FLOOR.y - 45, 2)
 	}
 
 	// A drawn cat is placed by its paws, the plain shape by its middle

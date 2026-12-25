@@ -6,6 +6,7 @@ export type CatPose = "sit" | "lie"
 
 export type CatSheet = {
 	file: string // in public/assets/cats
+	walkFile: string // eight steps, seen from the side, facing right
 	idle: number[] // sits, moves its tail and ears, and blinks
 	happy: number // one frame
 	sing: number // one frame, for the concert
@@ -18,6 +19,7 @@ export type CatSheet = {
 }
 
 export const IDLE_FPS = 8
+export const WALK_FRAMES = 8
 
 const still = (frames: number) => Array<number>(frames).fill(0)
 
@@ -36,6 +38,7 @@ const wiggleTail = (f: number) => [f, f + 2, f + 1, 0, f, f + 2, f + 1, 0, f, f 
 export const CAT_SHEETS: Partial<Record<CatId, CatSheet>> = {
 	phiYai: {
 		file: "phi-yai.png",
+		walkFile: "phi-yai-walk.png",
 		idle: [
 			...still(8), 1, 1, 1, 1, 4, 4, 1, 1, 1, 1, ...still(6), 19, 0, 19, ...still(5),
 		],
@@ -48,6 +51,7 @@ export const CAT_SHEETS: Partial<Record<CatId, CatSheet>> = {
 	},
 	nongLek: {
 		file: "nong-lek.png",
+		walkFile: "nong-lek-walk.png",
 		idle: idleWith(swingTail(5), 8),
 		happy: 2,
 		sing: 2,
@@ -58,6 +62,7 @@ export const CAT_SHEETS: Partial<Record<CatId, CatSheet>> = {
 	},
 	kraPuk: {
 		file: "kra-puk.png",
+		walkFile: "kra-puk-walk.png",
 		idle: idleWith(swingTail(4), 7),
 		happy: 2,
 		sing: 2,
@@ -67,6 +72,7 @@ export const CAT_SHEETS: Partial<Record<CatId, CatSheet>> = {
 	},
 	kraPaeng: {
 		file: "kra-paeng.png",
+		walkFile: "kra-paeng-walk.png",
 		idle: idleWith(swingTail(5), 8),
 		happy: 2,
 		sing: 2,
@@ -77,6 +83,7 @@ export const CAT_SHEETS: Partial<Record<CatId, CatSheet>> = {
 	},
 	kraPao: {
 		file: "kra-pao.png",
+		walkFile: "kra-pao-walk.png",
 		idle: idleWith(liftTail(5), 8),
 		happy: 2,
 		sing: 2,
@@ -87,6 +94,7 @@ export const CAT_SHEETS: Partial<Record<CatId, CatSheet>> = {
 	},
 	kraPong: {
 		file: "kra-pong.png",
+		walkFile: "kra-pong-walk.png",
 		idle: idleWith(swingTail(3), 6),
 		happy: 2,
 		sing: 2,
@@ -95,6 +103,7 @@ export const CAT_SHEETS: Partial<Record<CatId, CatSheet>> = {
 	},
 	lilo: {
 		file: "lilo.png",
+		walkFile: "lilo-walk.png",
 		idle: idleWith(liftTail(5), 8),
 		happy: 2,
 		sing: 2,
@@ -105,6 +114,7 @@ export const CAT_SHEETS: Partial<Record<CatId, CatSheet>> = {
 	},
 	lucky: {
 		file: "lucky.png",
+		walkFile: "lucky-walk.png",
 		idle: idleWith(wiggleTail(6), 9),
 		happy: 2,
 		sing: 3,

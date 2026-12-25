@@ -14,6 +14,7 @@ import {
 const RING_RADIUS = 60
 const BODY_RADIUS = 50
 const HAPPY_MS = 1200
+const CROUCH_MS = 140
 
 type ShadowState = "dark" | "lilo" | "poop"
 
@@ -85,13 +86,24 @@ export class LiloShadow {
 		}
 		this.body.setVisible(false)
 		lilo.setPosition(this.body.x, this.body.y + 55).setScale(LILO_SCALE)
-		this.scene.tweens.add({ targets: lilo, x: LILO_BED_SPOT.x, delay: 400, duration: 600 })
-		// Up first, then down: a jump, not a slide
+		// Crouches, jumps in a curve, sinks a little as he lands, then lies down
+		const jumpAt = 400 + CROUCH_MS
+		this.scene.time.delayedCall(jumpAt, () =>
+			lilo.leap(LILO_BED_SPOT.x < lilo.x ? "left" : "right"),
+		)
+		this.scene.tweens.add({
+			targets: lilo,
+			x: LILO_BED_SPOT.x,
+			delay: jumpAt,
+			duration: 600,
+		})
 		this.scene.tweens.chain({
 			targets: lilo,
 			tweens: [
-				{ y: "-=50", delay: 400, duration: 220, ease: "Quad.easeOut" },
+				{ scaleY: LILO_SCALE * 0.82, delay: 400, duration: CROUCH_MS, ease: "Quad.easeOut" },
+				{ y: "-=50", scaleY: LILO_SCALE, duration: 220, ease: "Quad.easeOut" },
 				{ y: LILO_BED_SPOT.y, duration: 380, ease: "Quad.easeIn" },
+				{ scaleY: LILO_SCALE * 0.85, duration: 80, yoyo: true },
 			],
 			onComplete: () => {
 				lilo.lieDown()

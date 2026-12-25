@@ -2,6 +2,7 @@ import * as Phaser from "phaser"
 import { BACKGROUNDS } from "../data/backgrounds"
 import { CAT_SOUNDS } from "../data/catSounds"
 import { CAT_FRAME_SIZE, CAT_SHEETS } from "../data/catSprites"
+import { walkTexture } from "../objects/CatSprite"
 import {
 	CLOCK_Y,
 	FRONT_DOOR,
@@ -49,10 +50,11 @@ export class OpeningScene extends Phaser.Scene {
 
 		this.load.setPath("assets/cats")
 		for (const [id, sheet] of Object.entries(CAT_SHEETS))
-			this.load.spritesheet(id, sheet.file, {
-				frameWidth: CAT_FRAME_SIZE,
-				frameHeight: CAT_FRAME_SIZE,
-			})
+			for (const [key, file] of [[id, sheet.file], [walkTexture(id), sheet.walkFile]])
+				this.load.spritesheet(key, file, {
+					frameWidth: CAT_FRAME_SIZE,
+					frameHeight: CAT_FRAME_SIZE,
+				})
 	}
 
 	create() {

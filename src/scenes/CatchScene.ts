@@ -15,7 +15,8 @@ const FLOOR_Y = 440 // where the cat's paws are on the screen
 const HEAD_HEIGHT = { sit: 52, lie: 28 } // from the paws to the ears, in the drawing
 const FLY_MS = 450
 const HAPPY_MS = 1800
-const RUN_AWAY_MS = 1450
+const ANGRY_MS = 900
+const RUN_MS = 750
 
 // Close-up of one cat. It runs on top of the paused CatsRoom, so the other cats
 // stay where they are: start it with launch(), and it resumes the room by itself.
@@ -61,10 +62,13 @@ export class CatchScene extends Phaser.Scene {
 			.setOrigin(0)
 
 		const sprite = CatSprite.create(this, this.cat.id)
-		if (pose === "lie") sprite?.lieDown()
 		this.body =
 			sprite ?? this.add.rectangle(0, 0, 32, 50, 0xffffff).setOrigin(0.5, 1)
 		this.body.setPosition(CAT_X, FLOOR_Y).setScale(ZOOM)
+		if (pose === "lie") {
+			sprite?.lieDown()
+			sprite?.breathe()
+		}
 
 		const front = addBackground(this, "catsRoomFront")
 		front?.setPosition(left, top).setScale(ZOOM)
@@ -119,15 +123,24 @@ export class CatchScene extends Phaser.Scene {
 			duration: 550,
 			ease: "Back.easeIn",
 		})
-		// Shakes with anger, then runs off
-		this.tweens.chain({
+		// Shakes with anger, then turns and runs out of the picture
+		this.tweens.add({
 			targets: this.body,
-			tweens: [
-				{ x: CAT_X - 9, duration: 50, yoyo: true, repeat: 9 },
-				{ x: CAT_X + 120, alpha: 0, duration: 350, ease: "Quad.easeIn" },
-			],
+			x: CAT_X - 9,
+			duration: 50,
+			yoyo: true,
+			repeat: ANGRY_MS / 100 - 1,
+			onComplete: () => {
+				if (this.body instanceof CatSprite) this.body.walk("right", 2)
+				this.tweens.add({
+					targets: this.body,
+					x: SCREEN_WIDTH + 33 * ZOOM,
+					duration: RUN_MS,
+					ease: "Quad.easeIn",
+					onComplete: () => this.backToRoom(),
+				})
+			},
 		})
-		this.time.delayedCall(RUN_AWAY_MS, () => this.backToRoom())
 	}
 
 	private get headY() {
